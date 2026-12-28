@@ -157,6 +157,8 @@ function makeFacadeTexture(){
  texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return texture;
 }
 const concreteMap=makeFacadeTexture();
+// Reuse facade mineral variation as subtle physical relief so plaster reads as a surface, not a flat painted panel.
+const facadeBump=concreteMap.clone();facadeBump.colorSpace=THREE.NoColorSpace;facadeBump.needsUpdate=true;
 const asphaltMap=makeSurfaceTexture('#343938','rgba(190,183,161,ALPHA)',17000);
 const mat=(c,r=.9,m=0,extra={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...extra});
 const groundMat=mat(0xaaa99e,1,0,{map:asphaltMap}),wall=mat(0xb2b4ae,.96,0,{map:concreteMap}),dark=mat(0x252c30,.8),sand=mat(0xaaa087,.98,0,{map:concreteMap});
@@ -196,7 +198,7 @@ function createBuilding(x,z,w,h,d){
   hole.moveTo(l,b);hole.lineTo(l,t);hole.lineTo(r,t);hole.lineTo(r,b);hole.closePath();facadeShape.holes.push(hole);
  }
  const bodyGeo=new THREE.ExtrudeGeometry(facadeShape,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.1,bevelThickness:.08,curveSegments:3});bodyGeo.translate(0,0,-d/2);
- const facadeMaterial=(Math.random()>.5?wall:sand).clone();facadeMaterial.color.setHex([0xb2b4ae,0xa9a79c,0x9c9d96,0xb7ad9a,0x92958f][Math.floor(Math.random()*5)]);const body=new THREE.Mesh(bodyGeo,facadeMaterial);body.castShadow=true;body.receiveShadow=true;base.add(body);
+ const facadeMaterial=(Math.random()>.5?wall:sand).clone();facadeMaterial.color.setHex([0xb2b4ae,0xa9a79c,0x9c9d96,0xb7ad9a,0x92958f][Math.floor(Math.random()*5)]);facadeMaterial.bumpMap=facadeBump;facadeMaterial.bumpScale=.085;facadeMaterial.roughness=.97;facadeMaterial.needsUpdate=true;const body=new THREE.Mesh(bodyGeo,facadeMaterial);body.castShadow=true;body.receiveShadow=true;base.add(body);
  for(let floor=0;floor<floors;floor++){
   const y=1.05+floor*2.35;if(y>h-.65)continue;
   // Broken, separated floor plates expose the damaged interior instead of a solid box.
