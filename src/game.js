@@ -1,4 +1,17 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (primaryError) {
+  try {
+    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  } catch (fallbackError) {
+    const status = document.querySelector('#loading small');
+    if (status) status.textContent = 'ENGINE DOWNLOAD FAILED — CHECK INTERNET AND RELOAD';
+    console.error('SILVER FRONTIER could not load Three.js from either CDN.', primaryError, fallbackError);
+    throw fallbackError;
+  }
+}
+
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa6ad);scene.fog=new THREE.FogExp2(0x9aa6ad,.012);
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,450);camera.position.set(0,1.7,12);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(renderer.domElement);
