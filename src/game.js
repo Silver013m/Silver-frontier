@@ -270,14 +270,34 @@ function createBuilding(x,z,w,h,d){
     const jamb=new THREE.Mesh(new THREE.BoxGeometry(.075,wh+.12,jambDepth),concrete);
     jamb.position.set(wx+edge*(ww/2+.055),y,frontZ+.19);base.add(jamb);
    }
-   const headDrip=new THREE.Mesh(new THREE.BoxGeometry(ww+.2,.075,.24),rust);
-   headDrip.position.set(wx,y+wh/2+.075,frontZ+.2);headDrip.castShadow=true;base.add(headDrip);
-   if(Math.random()>.58){
-    const lowerReveal=new THREE.Mesh(new THREE.BoxGeometry(ww+.28,.08,.32),concrete);
-    lowerReveal.position.set(wx,y-wh/2-.07,frontZ+.23);lowerReveal.rotation.z=(Math.random()-.5)*.025;base.add(lowerReveal);
+   // Layered lintel and projecting stone sill give each opening a readable reveal.
+   const headDrip=new THREE.Mesh(new THREE.BoxGeometry(ww+.28,.12,.3),rust);
+   headDrip.position.set(wx,y+wh/2+.09,frontZ+.22);headDrip.castShadow=true;base.add(headDrip);
+   const sill=new THREE.Mesh(new THREE.BoxGeometry(ww+.34,.12,.42),concrete);
+   sill.position.set(wx,y-wh/2-.11,frontZ+.25);sill.castShadow=true;base.add(sill);
+   if(Math.random()>.42){
+    const crossbar=new THREE.Mesh(new THREE.BoxGeometry(ww-.08,.045,.055),trim);
+    crossbar.position.set(wx,y+(Math.random()-.5)*.16,frontZ+.235);base.add(crossbar);
    }
-   if(Math.random()>.78){const shutter=new THREE.Mesh(new THREE.BoxGeometry(ww+.12,.1,.12),rust);shutter.position.set(wx,y+wh*.57,frontZ+.18);base.add(shutter)}
-   if(Math.random()>.86){const broken=new THREE.Mesh(new THREE.BufferGeometry(),glass);const shard=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,.025),glass);shard.position.set(wx+.12,y-.1,frontZ+.23);shard.rotation.z=-.65;base.add(shard)}
+   if(Math.random()>.54){
+    const shutterSide=Math.random()>.5?-1:1;
+    const shutter=new THREE.Mesh(new THREE.BoxGeometry(.13,wh+.16,.12),rust);
+    shutter.position.set(wx+shutterSide*(ww/2+.13),y,frontZ+.2);shutter.rotation.z=(Math.random()-.5)*.035;base.add(shutter);
+    if(Math.random()>.55){
+     for(let slat=0;slat<4;slat++){
+      const board=new THREE.Mesh(new THREE.BoxGeometry(.16,.045,.15),trim);
+      board.position.set(shutter.position.x,y-wh*.3+slat*.18,frontZ+.27);board.rotation.z=(Math.random()-.5)*.08;base.add(board);
+     }
+    }
+   }
+   if(Math.random()>.78){
+    const boarded=new THREE.Mesh(new THREE.BoxGeometry(ww*.78,.09,.07),rust);
+    boarded.position.set(wx,y-wh*.18,frontZ+.25);boarded.rotation.z=(Math.random()-.5)*.18;base.add(boarded);
+   }
+   if(Math.random()>.86){
+    const shard=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,.025),glass);
+    shard.position.set(wx+.12,y-.1,frontZ+.29);shard.rotation.z=-.65;base.add(shard);
+   }
   }
   if((archetype===0&&Math.random()>.34)||(archetype===1&&Math.random()>.82)||(archetype===2&&Math.random()>.91)){
    const balcony=new THREE.Group();balcony.position.set((Math.random()-.5)*w*.55,y-.45,frontZ+.42);base.add(balcony);
@@ -395,11 +415,35 @@ function createBuilding(x,z,w,h,d){
   const rib=new THREE.Mesh(new THREE.BoxGeometry(.16,h*.82,.2),trim);rib.position.set(px,h*.41,frontZ+.08);rib.castShadow=true;base.add(rib);
   if(Math.random()>.48){const scar=new THREE.Mesh(new THREE.BoxGeometry(.28,.8,.08),rust);scar.position.set(px+.18,h*(.35+Math.random()*.35),frontZ+.17);scar.rotation.z=(Math.random()-.5)*.2;base.add(scar)}
  }
- // Entrance, lintel and recessed doorway.
- const doorW=1.05,doorH=Math.min(2.15,h*.32);
- const door=new THREE.Mesh(new THREE.BoxGeometry(doorW,doorH,.12),dark);door.position.set((Math.random()-.5)*w*.5,doorH/2,frontZ+.12);base.add(door);
- const lintel=new THREE.Mesh(new THREE.BoxGeometry(doorW+.35,.18,.24),concrete);lintel.position.set(door.position.x,doorH+.12,frontZ+.15);base.add(lintel);
- const step=new THREE.Mesh(new THREE.BoxGeometry(doorW+.5,.16,.55),rust);step.position.set(door.position.x,.08,frontZ+.32);base.add(step);
+ // Deep entrance portal with a layered frame, damaged door leaf and threshold.
+ const doorW=1.05,doorH=Math.min(2.15,h*.32),doorX=(Math.random()-.5)*w*.5;
+ const portalDepth=frontZ+.24;
+ const doorRecess=new THREE.Mesh(new THREE.BoxGeometry(doorW+.38,doorH+.28,.12),dark);
+ doorRecess.position.set(doorX,doorH/2,frontZ+.035);base.add(doorRecess);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(doorW,doorH,.12),mat(0x303735,.94));
+ door.position.set(doorX,doorH/2,frontZ+.13);door.castShadow=true;base.add(door);
+ for(const side of [-1,1]){
+  const pier=new THREE.Mesh(new THREE.BoxGeometry(.17,doorH+.22,.3),concrete);
+  pier.position.set(doorX+side*(doorW/2+.13),doorH/2,portalDepth);pier.castShadow=true;base.add(pier);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.25,.22,.38),rust);
+  foot.position.set(pier.position.x,.11,portalDepth+.025);base.add(foot);
+ }
+ const lintel=new THREE.Mesh(new THREE.BoxGeometry(doorW+.58,.22,.36),concrete);
+ lintel.position.set(doorX,doorH+.16,portalDepth);lintel.castShadow=true;base.add(lintel);
+ const doorInset=new THREE.Mesh(new THREE.BoxGeometry(doorW*.72,doorH*.68,.035),trim);
+ doorInset.position.set(doorX,doorH*.52,frontZ+.205);base.add(doorInset);
+ const doorPanel=new THREE.Mesh(new THREE.BoxGeometry(doorW*.58,doorH*.54,.025),mat(0x4a4b43,.98));
+ doorPanel.position.set(doorX,doorH*.52,frontZ+.23);base.add(doorPanel);
+ const handle=new THREE.Mesh(new THREE.BoxGeometry(.045,.19,.055),rust);
+ handle.position.set(doorX+doorW*.34,doorH*.48,frontZ+.27);base.add(handle);
+ if(Math.random()>.48){
+  const damagedBoard=new THREE.Mesh(new THREE.BoxGeometry(doorW*.74,.1,.08),rust);
+  damagedBoard.position.set(doorX-.05,doorH*.28,frontZ+.29);damagedBoard.rotation.z=(Math.random()-.5)*.18;base.add(damagedBoard);
+ }
+ const step=new THREE.Mesh(new THREE.BoxGeometry(doorW+.72,.16,.62),rust);
+ step.position.set(doorX,.08,frontZ+.36);step.castShadow=true;base.add(step);
+ const threshold=new THREE.Mesh(new THREE.BoxGeometry(doorW+.45,.07,.34),concrete);
+ threshold.position.set(doorX,.19,frontZ+.29);base.add(threshold);
  // Roof parapet, rooftop equipment and damaged slabs.
  // Multiple offset roof fragments create a collapsed, irregular skyline.
  const roofParts=2+Math.floor(Math.random()*3);
