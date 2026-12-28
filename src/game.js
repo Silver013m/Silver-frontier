@@ -1018,6 +1018,8 @@ function updateWeaponHud(){
  document.querySelector('#ammo').textContent=ammo+' / '+p.capacity;
  document.querySelectorAll('[data-weapon]').forEach((b)=>{const on=Number(b.dataset.weapon)===activeWeapon;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});
 }
+alternateModels.forEach(x=>x.group.visible=false);
+updateWeaponHud();
 function switchWeapon(index){
  if(index<0||index>=weaponProfiles.length||index===activeWeapon||reloadLock)return;
  activeWeapon=index;weaponModels.forEach((m,i)=>m.visible=i===index);
