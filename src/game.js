@@ -205,12 +205,25 @@ try {
  document.body.appendChild(status);
 }
 
- // Selected photorealistic CC0 architecture assets from Mint. Keep procedural
- // facades as a reliable offline/CDN-failure fallback and for distant skyline.
+ // Carve Rebuild CC0 damaged-city architecture pack.
+ // These are real GLB building meshes; procedural buildings remain as a fallback.
  const architectureAssets=[
-  'https://tevy.dev/models/ruined-apartment-shell/v2/lod1.glb'
+  'https://www.getcarve.app/assets/rebuild-cottage-damaged.glb',
+  'https://www.getcarve.app/assets/rebuild-townhouse-damaged.glb',
+  'https://www.getcarve.app/assets/rebuild-cafe-damaged.glb',
+  'https://www.getcarve.app/assets/rebuild-apartments-damaged.glb',
+  'https://www.getcarve.app/assets/rebuild-clinic-damaged.glb',
+  'https://www.getcarve.app/assets/rebuild-market-damaged.glb'
  ];
  const architectureCache=new Map();
+ const architectureStatus=document.createElement('div');
+ let architectureLoaded=0,architectureFailed=0;
+ architectureStatus.textContent='CITY ASSETS 0/8';
+ architectureStatus.style.cssText='position:fixed;z-index:1100;top:10px;left:10px;padding:6px 9px;background:rgba(8,12,15,.78);border:1px solid rgba(205,174,112,.55);color:#e5d0a2;font:10px monospace;letter-spacing:1px;pointer-events:none';
+ document.body.appendChild(architectureStatus);
+ function updateArchitectureStatus(){
+  architectureStatus.textContent='CITY ASSETS '+architectureLoaded+'/8'+(architectureFailed?' · '+architectureFailed+' FALLBACK':'');
+ }
  function loadArchitecture(url){
   if(!architectureCache.has(url))architectureCache.set(url,new Promise((resolve,reject)=>modelLoader.load(url,g=>resolve(g.scene),undefined,reject)));
   return architectureCache.get(url);
@@ -230,9 +243,13 @@ try {
    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;o.material.needsUpdate=true}}});
    scene.add(model);
    entry.fallback.visible=false;
-   console.info('Architecture GLB loaded:',url,'at',entry.x,entry.z);
+   architectureLoaded++;
+   updateArchitectureStatus();
+   console.info('Carve Rebuild CC0 architecture loaded:',url,'at',entry.x,entry.z);
   }catch(error){
-   console.error('Architecture GLB failed; procedural fallback retained:',url,error);
+   architectureFailed++;
+   updateArchitectureStatus();
+   console.error('Carve architecture GLB failed; procedural fallback retained:',url,error);
    entry.fallback.visible=true;
   }
  }
