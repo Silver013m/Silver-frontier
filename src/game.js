@@ -118,8 +118,36 @@ function makeVehicle(x,z,rotation=0){
  const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.55,.55,.06),glass);windshield.position.set(0,1.72,.73);v.add(windshield);
  for(const side of [-1,1])for(const axle of [-1.25,1.25]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,16),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.12,.52,axle);wheel.castShadow=true;v.add(wheel)}
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.35,.2,.22),trim);bumper.position.set(0,.58,2.12);v.add(bumper);
+ return v;
 }
-makeVehicle(-9,-16,.18);makeVehicle(12,-39,-.35);
+// Real CC0 glTF assets. If the CDN is unavailable, the original fallback vehicles remain visible.
+let modelLoader=null;
+try {
+ const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+ modelLoader=new GLTFLoader();
+} catch(error) { console.warn('GLTFLoader unavailable; using fallback vehicles.',error); }
+function replaceVehicleWithGLB(fallback,url,x,z,rotation,scale=1){
+ if(!modelLoader)return;
+ modelLoader.load(url,gltf=>{
+  const model=gltf.scene;
+  model.scale.setScalar(scale);
+  model.position.set(x,0,z);
+  model.rotation.y=rotation;
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide}}});
+  scene.add(model);
+  fallback.visible=false;
+ },undefined,error=>console.warn('Vehicle model failed to load; fallback retained.',url,error));
+}
+const vehicleA=makeVehicle(-9,-16,.18);
+const vehicleB=makeVehicle(12,-39,-.35);
+replaceVehicleWithGLB(vehicleA,'https://cdn.3dassets.dev/assets/23672/v1/model.glb',-9,-16,.18,.55);
+replaceVehicleWithGLB(vehicleB,'https://cdn.3dassets.dev/assets/23668/v1/model.glb',12,-39,-.35,.55);
+// A compact CC0 field-camp scene adds tents, barriers, towers and military props in the far district.
+if(modelLoader) modelLoader.load('https://cdn.3dassets.dev/assets/23739/v1/model.glb',gltf=>{
+ const camp=gltf.scene;camp.position.set(54,0,-62);camp.scale.setScalar(.85);
+ camp.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ scene.add(camp);
+},undefined,error=>console.warn('Field-camp scene unavailable.',error));
 const gun=new THREE.Group();camera.add(gun);scene.add(camera);boxGun();
 function boxGun(){
  const m=mat(0x20272b,.32,.72),poly=mat(0x4b514c,.7,.25);
