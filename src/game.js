@@ -52,12 +52,68 @@ scene.add(new THREE.HemisphereLight(0xc9d8e2,0x514638,2));const sun=new THREE.Di
 const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),groundMat=mat(0x777365,1),wall=mat(0x777d7c),dark=mat(0x252c30,.8),sand=mat(0x9a8b70,1);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
 function box(x,y,z,a,b,c,m){const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-for(let i=0;i<30;i++){const x=(Math.random()-.5)*140,z=(Math.random()-.5)*140;if(Math.abs(x)<16&&Math.abs(z)<16)continue;const w=4+Math.random()*9,h=2+Math.random()*7;box(x,h/2,z,w,h,4+Math.random()*8,Math.random()>.5?wall:sand)}
-for(let i=0;i<18;i++){const x=(Math.random()-.5)*110,z=(Math.random()-.5)*110;if(Math.abs(x)<16&&Math.abs(z)<16)continue;box(x,.45,z,3,.9,.55,dark)}
+
+// Procedural war-zone architecture: detailed facades, broken roofs, windows and debris.
+const glass=mat(0x263943,.22,.55), concrete=mat(0x777b78,1), trim=mat(0x454b4a,.85), rust=mat(0x754b35,.9);
+function createBuilding(x,z,w,h,d){
+ const base=new THREE.Group();base.position.set(x,0,z);scene.add(base);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),Math.random()>.5?wall:sand);body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;base.add(body);
+ const floors=Math.max(2,Math.floor(h/2.1)), cols=Math.max(2,Math.floor(w/1.7));
+ for(let floor=0;floor<floors;floor++)for(let col=0;col<cols;col++){
+  const wx=-w/2+(col+.5)*w/cols, wy=1+floor*1.9;
+  if(wy>h-.5)continue;
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(.92,.98,.12),trim);frame.position.set(wx,wy,d/2+.065);base.add(frame);
+  const pane=new THREE.Mesh(new THREE.BoxGeometry(.72,.76,.045),Math.random()>.25?glass:dark);pane.position.set(wx,wy,d/2+.14);base.add(pane);
+  if(Math.random()>.72){const sill=new THREE.Mesh(new THREE.BoxGeometry(1.05,.12,.28),rust);sill.position.set(wx,wy-.55,d/2+.16);base.add(sill)}
+ }
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.28,d+.35),trim);roof.position.y=h+.12;base.add(roof);
+ for(let k=0;k<Math.ceil(w/3);k++){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.12,.22,.16),rust);pillar.position.set(-w/2+k*3,h+.35,d/2);base.add(pillar)}
+ if(Math.random()>.35){const ac=new THREE.Mesh(new THREE.BoxGeometry(1.1,.7,.8),dark);ac.position.set(w*.22,h+.58,-d*.15);ac.castShadow=true;base.add(ac)}
+ if(Math.random()>.5){const damage=new THREE.Mesh(new THREE.DodecahedronGeometry(.75,0),dark);damage.scale.set(1.4,.7,.35);damage.position.set(-w*.22,h*.65,d/2+.1);base.add(damage)}
+}
+for(let i=0;i<34;i++){const x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;if(Math.abs(x)<19&&Math.abs(z)<19)continue;createBuilding(x,z,5+Math.random()*10,5+Math.random()*12,5+Math.random()*9)}
+// Road, lane markings and street furniture.
+const roadMat=mat(0x343838,1),lineMat=mat(0xc0b89b,.9);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(13,220),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,.005,-28);scene.add(road);
+for(let z=-130;z<80;z+=9){const mark=new THREE.Mesh(new THREE.PlaneGeometry(.18,4),lineMat);mark.rotation.x=-Math.PI/2;mark.position.set(0,.018,z);scene.add(mark)}
+for(let i=0;i<20;i++){const x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;if(Math.abs(x)<14&&Math.abs(z)<14)continue;const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.8,0),Math.random()>.5?trim:rust);rubble.position.set(x,.25,z);rubble.rotation.set(Math.random(),Math.random(),Math.random());rubble.scale.y=.5;rubble.castShadow=true;scene.add(rubble)}
+function makeVehicle(x,z,rotation=0){
+ const v=new THREE.Group();v.position.set(x,0,z);v.rotation.y=rotation;scene.add(v);
+ const hull=new THREE.Mesh(new THREE.BoxGeometry(2.2,.72,4.1),mat(0x555b52,.85));hull.position.y=.9;hull.castShadow=true;v.add(hull);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.85,.85,1.9),mat(0x353d3c,.45,.25));cabin.position.set(0,1.65,-.25);cabin.castShadow=true;v.add(cabin);
+ const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.55,.55,.06),glass);windshield.position.set(0,1.72,.73);v.add(windshield);
+ for(const side of [-1,1])for(const axle of [-1.25,1.25]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,16),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(side*1.12,.52,axle);wheel.castShadow=true;v.add(wheel)}
+ const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.35,.2,.22),trim);bumper.position.set(0,.58,2.12);v.add(bumper);
+}
+makeVehicle(-9,-16,.18);makeVehicle(12,-39,-.35);
 const gun=new THREE.Group();camera.add(gun);scene.add(camera);boxGun();
-function boxGun(){const m=mat(0x20272b,.35,.6);const a=new THREE.Mesh(new THREE.BoxGeometry(.22,.2,.72),m);a.position.set(.32,-.28,-.65);gun.add(a);const b=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.55,10),m);b.rotation.x=Math.PI/2;b.position.set(.32,-.23,-1.12);gun.add(b)}
+function boxGun(){
+ const m=mat(0x20272b,.32,.72),poly=mat(0x4b514c,.7,.25);
+ const receiver=new THREE.Mesh(new THREE.BoxGeometry(.19,.2,.62),m);receiver.position.set(.32,-.28,-.68);gun.add(receiver);
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.62,16),m);barrel.rotation.x=Math.PI/2;barrel.position.set(.32,-.22,-1.16);gun.add(barrel);
+ const handguard=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.42,8),poly);handguard.rotation.x=Math.PI/2;handguard.position.set(.32,-.22,-.92);gun.add(handguard);
+ const stock=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,.34),poly);stock.position.set(.32,-.29,-.28);gun.add(stock);
+ const sight=new THREE.Mesh(new THREE.BoxGeometry(.08,.09,.13),m);sight.position.set(.32,-.15,-.7);gun.add(sight);
+ const grip=new THREE.Mesh(new THREE.BoxGeometry(.12,.24,.14),poly);grip.position.set(.32,-.46,-.55);grip.rotation.x=-.2;gun.add(grip);
+}
 let yaw=0,pitch=0,hp=100,ammo=30,kills=0,move={x:0,z:0},reloadLock=false;const enemies=[];
-function enemy(x,z){const g=new THREE.Group();g.position.set(x,0,z);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.72,5,8),mat(0x4b514c));body.position.y=1.05;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),mat(0x9c8066));head.position.y=1.72;g.add(head);const vest=new THREE.Mesh(new THREE.BoxGeometry(.72,.5,.32),dark);vest.position.y=1.1;g.add(vest);scene.add(g);enemies.push({g,hp:3,attack:1+Math.random()*2})}
+function enemy(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ const uniform=mat(0x454c3f,.95),skin=mat(0x92765d,.9),gear=mat(0x252c2a,.9),helmet=mat(0x343c32,.75);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.68,7,12),uniform);torso.position.y=1.08;torso.castShadow=true;g.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),skin);head.position.y=1.72;head.castShadow=true;g.add(head);
+ const helm=new THREE.Mesh(new THREE.SphereGeometry(.235,16,10,0,Math.PI*2,0,Math.PI*.62),helmet);helm.position.y=1.79;g.add(helm);
+ const vest=new THREE.Mesh(new THREE.BoxGeometry(.62,.48,.34),gear);vest.position.set(0,1.12,.015);g.add(vest);
+ const pack=new THREE.Mesh(new THREE.BoxGeometry(.38,.55,.2),uniform);pack.position.set(0,1.18,-.25);g.add(pack);
+ for(const side of [-1,1]){
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,5,8),uniform);arm.position.set(side*.43,1.12,.02);arm.rotation.z=side*-.22;g.add(arm);
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,5,8),uniform);leg.position.set(side*.17,.42,0);g.add(leg);
+  const boot=new THREE.Mesh(new THREE.BoxGeometry(.2,.14,.32),gear);boot.position.set(side*.17,.12,.07);g.add(boot);
+  const pouch=new THREE.Mesh(new THREE.BoxGeometry(.16,.19,.12),rust);pouch.position.set(side*.25,1.05,.2);g.add(pouch);
+ }
+ const rifle=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.82,10),gear);rifle.rotation.x=Math.PI/2;rifle.position.set(.18,1.02,.46);g.add(rifle);
+ scene.add(g);enemies.push({g,hp:3,attack:1+Math.random()*2})
+}
 [[-12,-18],[14,-22],[-25,-8],[25,8],[0,-35]].forEach(p=>enemy(...p));
 window.addEventListener('silver-mission-restart',()=>{enemies.forEach(e=>{e.hp=3;e.g.visible=true;e.attack=1.5+Math.random()*1.5});kills=0;ammo=30;hp=100;document.querySelector('#health').textContent=hp;document.querySelector('#ammo').textContent='30 / ∞';document.querySelector('#kills').textContent='0 / 5';camera.position.set(0,1.7,12);});
 const ray=new THREE.Raycaster();function fire(){if(reloadLock||ammo<=0)return;ammo--;document.querySelector('#ammo').textContent=ammo+' / ∞';gun.position.z=.08;setTimeout(()=>gun.position.z=0,70);ray.setFromCamera(new THREE.Vector2(0,0),camera);const meshes=[];enemies.forEach(e=>{if(e.hp>0)e.g.traverse(o=>{if(o.isMesh)meshes.push(o)})});const hit=ray.intersectObjects(meshes)[0];if(hit){const e=enemies.find(v=>v.g===hit.object.parent||v.g===hit.object.parent?.parent);if(e){e.hp--;if(e.hp<=0){e.g.visible=false;kills++;document.querySelector('#kills').textContent=kills+' / 5';if(kills===5)completeMission({civilians:0,intel:0})}}}}
