@@ -58,3 +58,54 @@
 
 /* PROFESSIONAL TOUCH COMBAT CONTROLS */
 #touch{--gold:#d4b16f;--panel:rgba(9,15,20,.68);user-select:none;-webkit-user-select:none}#stick{width:132px;height:132px;bottom:24px;left:22px;border:1px solid #d4b16f88;background:radial-gradient(circle,#25313a88,#090e13aa);box-shadow:0 4px 24px #0008,inset 0 0 22px #d4b16f18;backdrop-filter:blur(5px);touch-action:none}#knob{left:42px;top:42px;width:46px;height:46px;background:linear-gradient(145deg,#e1c58b,#92703c);border:2px solid #f4dfb6;box-shadow:0 2px 12px #0009;pointer-events:none}#lookpad{z-index:0;top:10%;height:78%;width:58%;touch-action:none}#combat-controls{position:absolute;right:16px;bottom:20px;width:190px;height:220px;pointer-events:none;z-index:2}#fire,#reload,.touch-action{pointer-events:auto;position:absolute;border-radius:50%;display:grid;place-items:center;font-weight:800;letter-spacing:1px;color:#f5e8ca;background:linear-gradient(145deg,#28343bde,#0b1117ed);border:1px solid #d4b16f;box-shadow:0 4px 16px #0009,inset 0 0 12px #d4b16f16;backdrop-filter:blur(5px);touch-action:none}#fire{right:4px;bottom:0;width:82px;height:82px;font-size:13px;background:radial-gradient(circle at 35% 25%,#8d4a3c,#3a1718 78%);border:2px solid #e0b16d;box-shadow:0 0 0 5px #d4b16f22,0 5px 18px #000b}#reload{right:91px;bottom:17px;width:54px;height:54px;padding:0;font-size:9px}#aim{right:100px;top:4px;width:54px;height:54px;font-size:9px}#sprint{right:0;top:4px;width:62px;height:42px;border-radius:22px;font-size:8px}#crouch{right:104px;top:73px;width:58px;height:42px;border-radius:22px;font-size:8px}#jump{right:22px;top:67px;width:54px;height:54px;font-size:9px}#combat-controls button.active{background:linear-gradient(145deg,#b28c4e,#604622);color:#fff;border-color:#ffe0a2;box-shadow:0 0 16px #d4b16f77}#fire:active,#reload:active,.touch-action:active{filter:brightness(1.3);transform:scale(.96)}@media(max-width:430px){#stick{width:116px;height:116px;left:13px;bottom:17px}#knob{left:36px;top:36px;width:42px;height:42px}#combat-controls{right:8px;bottom:12px;transform:scale(.92);transform-origin:bottom right}}@media(min-width:700px) and (pointer:coarse){#stick{width:150px;height:150px}#knob{left:49px;top:49px;width:50px;height:50px}#combat-controls{transform:scale(1.12);transform-origin:bottom right}}
+
+
+/* MOBILE-FIRST GAMEPLAY LAYOUT */
+@supports(height:100dvh){html,body,#touch,#hud,.menu-screen{height:100dvh;min-height:100dvh}}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,select{font:inherit}
+#touch{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stick,#combat-controls,#lookpad{will-change:transform}
+#stick{touch-action:none; -webkit-user-select:none;user-select:none}
+#lookpad{touch-action:none}
+#combat-controls button{min-width:44px;min-height:44px;user-select:none;-webkit-user-select:none}
+#fire{min-width:76px;min-height:76px}
+#reload{min-width:50px;min-height:50px}
+@media(pointer:coarse){
+  #hud header{top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));gap:6px;letter-spacing:1px}
+  #hud header>b{font-size:12px}
+  #objective{display:none}
+  .quality-label{font-size:8px;gap:4px}
+  .quality-label select{font-size:9px;padding:5px 7px;min-height:32px}
+  .stats{top:48px;bottom:auto;left:calc(10px + env(safe-area-inset-left));gap:12px;padding:6px 9px;background:#070c11a8;border:1px solid #d4b16f44;border-radius:8px;backdrop-filter:blur(5px)}
+  .stats>div{font-size:9px}
+  .stats strong{font-size:17px}
+  #crosshair{width:16px;height:16px}
+  #crosshair span{height:16px;left:7px}
+  #crosshair i{width:16px;top:7px}
+  #stick{left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));}
+  #combat-controls{right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));}
+  #message{display:none}
+}
+@media(pointer:coarse) and (orientation:portrait){
+  #lookpad{top:18%;height:62%;width:57%;right:0}
+  #stick{width:108px;height:108px;bottom:calc(20px + env(safe-area-inset-bottom))}
+  #knob{left:33px;top:33px;width:40px;height:40px}
+  #combat-controls{transform:scale(.88);transform-origin:bottom right}
+  #hud .stats{top:52px}
+}
+@media(pointer:coarse) and (orientation:landscape){
+  #lookpad{top:12%;height:76%;width:53%}
+  #stick{width:120px;height:120px;bottom:calc(12px + env(safe-area-inset-bottom))}
+  #knob{left:38px;top:38px;width:44px;height:44px}
+  #combat-controls{transform:scale(.94);transform-origin:bottom right}
+  #hud .stats{top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));}
+}
+@media(max-height:430px) and (pointer:coarse){
+  #combat-controls{transform:scale(.78);right:calc(8px + env(safe-area-inset-right));bottom:calc(5px + env(safe-area-inset-bottom))}
+  #stick{width:98px;height:98px;bottom:calc(8px + env(safe-area-inset-bottom))}
+  #knob{left:29px;top:29px;width:38px;height:38px}
+  #aim{right:88px}
+  #crouch{right:91px}
+}
+@media(prefers-reduced-motion:reduce){.menu-smoke{animation:none!important;transition:none!important}}
