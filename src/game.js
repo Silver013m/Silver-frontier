@@ -157,6 +157,32 @@ function makeFacadeTexture(){
  texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return texture;
 }
 const concreteMap=makeFacadeTexture();
+// Staggered fired-clay masonry with visible mortar joints, tonal variation and shallow relief.
+function makeBrickTexture(){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1024;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#77736b';ctx.fillRect(0,0,1024,1024);
+ const rowH=34,brickW=86;
+ for(let row=0;row<30;row++){
+  const y=row*rowH,offset=row%2?brickW/2:0;
+  for(let x=-brickW;x<1024+brickW;x+=brickW){
+   const bx=x+offset,shade=Math.floor(92+Math.random()*48);
+   ctx.fillStyle='rgba(35,38,36,.48)';ctx.fillRect(bx+1,y+1,brickW-2,rowH-2);
+   ctx.fillStyle='rgb('+shade+','+(shade-9)+','+(shade-17)+')';
+   ctx.fillRect(bx+2,y+2,brickW-4,rowH-4);
+   const wash=ctx.createLinearGradient(bx,y,bx,y+rowH);
+   wash.addColorStop(0,'rgba(226,202,171,.12)');wash.addColorStop(1,'rgba(25,29,28,.2)');
+   ctx.fillStyle=wash;ctx.fillRect(bx+2,y+2,brickW-4,rowH-4);
+   for(let p=0;p<5;p++){
+    ctx.fillStyle='rgba(28,31,29,'+(.035+Math.random()*.08)+')';
+    ctx.fillRect(bx+5+Math.random()*(brickW-12),y+5+Math.random()*(rowH-12),2+Math.random()*8,1+Math.random()*3);
+   }
+  }
+ }
+ const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+ tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
+}
+const brickMap=makeBrickTexture();
+const brickBump=brickMap.clone();brickBump.colorSpace=THREE.NoColorSpace;brickBump.needsUpdate=true;
 // Reuse facade mineral variation as subtle physical relief so plaster reads as a surface, not a flat painted panel.
 const facadeBump=concreteMap.clone();facadeBump.colorSpace=THREE.NoColorSpace;facadeBump.needsUpdate=true;
 const asphaltMap=makeSurfaceTexture('#343938','rgba(190,183,161,ALPHA)',17000);
@@ -198,7 +224,10 @@ function createBuilding(x,z,w,h,d){
   hole.moveTo(l,b);hole.lineTo(l,t);hole.lineTo(r,t);hole.lineTo(r,b);hole.closePath();facadeShape.holes.push(hole);
  }
  const bodyGeo=new THREE.ExtrudeGeometry(facadeShape,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.1,bevelThickness:.08,curveSegments:3});bodyGeo.translate(0,0,-d/2);
- const facadeMaterial=(Math.random()>.5?wall:sand).clone();facadeMaterial.color.setHex([0xb2b4ae,0xa9a79c,0x9c9d96,0xb7ad9a,0x92958f][Math.floor(Math.random()*5)]);facadeMaterial.bumpMap=facadeBump;facadeMaterial.bumpScale=.085;facadeMaterial.roughness=.97;facadeMaterial.needsUpdate=true;const body=new THREE.Mesh(bodyGeo,facadeMaterial);body.castShadow=true;body.receiveShadow=true;base.add(body);
+ const useBrick=archetype===0?Math.random()>.34:archetype===1?Math.random()>.7:false;
+ const facadeMaterial=useBrick?new THREE.MeshStandardMaterial({color:0xc0b5a2,map:brickMap,bumpMap:brickBump,bumpScale:.12,roughness:.96}):(archetype===2?mat(0x858982,.98,0,{map:concreteMap,bumpMap:facadeBump,bumpScale:.11}):(Math.random()>.5?wall:sand).clone());
+ if(!useBrick)facadeMaterial.color.setHex(archetype===2?[0x858982,0x777e7a,0x99978c][Math.floor(Math.random()*3)]:[0xb2b4ae,0xa9a79c,0x9c9d96,0xb7ad9a,0x92958f][Math.floor(Math.random()*5)]);
+ facadeMaterial.roughness=.97;facadeMaterial.needsUpdate=true;const body=new THREE.Mesh(bodyGeo,facadeMaterial);body.castShadow=true;body.receiveShadow=true;base.add(body);
  for(let floor=0;floor<floors;floor++){
   const y=1.05+floor*2.35;if(y>h-.65)continue;
   // Broken, separated floor plates expose the damaged interior instead of a solid box.
@@ -327,6 +356,37 @@ function createBuilding(x,z,w,h,d){
     rebar.position.set(sx+(Math.random()-.5)*sw*.7,sy+(Math.random()-.5)*sh*.55,frontZ+.235);
     rebar.rotation.z=(Math.random()-.5)*.9;rebar.castShadow=true;base.add(rebar);
    }
+  }
+ }
+ // Architecture-specific facade articulation: brick corner piers, commercial string courses,
+ // or heavier industrial steel/concrete framing.
+ if(archetype===0){
+  for(const side of [-1,1]){
+   const pier=new THREE.Mesh(new THREE.BoxGeometry(.24,h*.88,.28),useBrick?rust:concrete);
+   pier.position.set(side*(w/2-.2),h*.44,frontZ+.12);pier.castShadow=true;base.add(pier);
+  }
+  for(let level=1;level<floors;level++){
+   const course=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.11,.24),useBrick?concrete:trim);
+   course.position.set(0,1.05+level*2.35-.72,frontZ+.14);course.castShadow=true;base.add(course);
+  }
+ }else if(archetype===1){
+  const fascia=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.34,.3),trim);
+  fascia.position.set(0,2.52,frontZ+.17);fascia.castShadow=true;base.add(fascia);
+  const canopy=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.12,.82),rust);
+  canopy.position.set(0,2.22,frontZ+.48);canopy.rotation.x=-.045;base.add(canopy);
+  for(const side of [-1,1]){
+   const pier=new THREE.Mesh(new THREE.BoxGeometry(.3,2.45,.34),concrete);
+   pier.position.set(side*(w*.43),1.22,frontZ+.16);pier.castShadow=true;base.add(pier);
+  }
+ }else{
+  for(let bay=0;bay<=Math.floor(w/2.5);bay++){
+   const px=-w/2+bay*2.5;
+   const column=new THREE.Mesh(new THREE.BoxGeometry(.22,h*.9,.3),trim);
+   column.position.set(px,h*.45,frontZ+.14);column.castShadow=true;base.add(column);
+  }
+  for(let level=1;level<floors;level++){
+   const beam=new THREE.Mesh(new THREE.BoxGeometry(w+.2,.18,.34),rust);
+   beam.position.set(0,1.05+level*2.35-.82,frontZ+.16);beam.castShadow=true;base.add(beam);
   }
  }
  // Vertical structural ribs, damaged plaster bands and exposed rebar.
