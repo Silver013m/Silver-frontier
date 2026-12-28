@@ -167,6 +167,55 @@ function createBuilding(x,z,w,h,d){
  }
  if(Math.random()>.45){const dish=new THREE.Mesh(new THREE.CylinderGeometry(.35,.42,.08,16),trim);dish.position.set(w*.22,h+.9,-d*.15);dish.rotation.x=.45;base.add(dish)}
  if(Math.random()>.5){const hanging=new THREE.Mesh(new THREE.BoxGeometry(.08,1.2,.08),rust);hanging.position.set(-w*.28,h*.58,frontZ+.3);hanging.rotation.z=.25;base.add(hanging)}
+ // Ground-floor shopfronts: recessed shutters, lintels, signboards and broken awnings.
+ if(w>7){
+  const shopX=(Math.random()-.5)*w*.35, shopW=Math.min(2.8,w*.42);
+  const shutter=new THREE.Mesh(new THREE.BoxGeometry(shopW,1.85,.13),mat(0x343b3a,.94));
+  shutter.position.set(shopX,.98,frontZ+.16);base.add(shutter);
+  for(let slat=0;slat<13;slat++){
+   const line=new THREE.Mesh(new THREE.BoxGeometry(shopW-.12,.035,.035),trim);
+   line.position.set(shopX,.2+slat*.125,frontZ+.24);base.add(line);
+  }
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(shopW+.35,.48,.16),rust);
+  sign.position.set(shopX,2.18,frontZ+.2);sign.castShadow=true;base.add(sign);
+  for(let bolt=0;bolt<4;bolt++){
+   const fastener=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),concrete);
+   fastener.position.set(shopX-shopW*.42+bolt*(shopW*.28),2.18,frontZ+.3);base.add(fastener);
+  }
+  if(Math.random()>.35){
+   const awning=new THREE.Mesh(new THREE.BoxGeometry(shopW+.45,.12,.95),rust);
+   awning.position.set(shopX,2.02,frontZ+.58);awning.rotation.x=-.08;base.add(awning);
+   for(let stripe=0;stripe<5;stripe++){
+    const rib=new THREE.Mesh(new THREE.BoxGeometry(.035,.13,.9),trim);
+    rib.position.set(shopX-shopW*.42+stripe*(shopW*.21),2.02,frontZ+.59);base.add(rib);
+   }
+  }
+ }
+ // Irregular blast scars and branching cracks break up otherwise clean wall panels.
+ for(let scarIndex=0;scarIndex<5;scarIndex++){
+  const sx=(Math.random()-.5)*w*.82, sy=1.2+Math.random()*Math.max(1,h-2);
+  const scarShape=new THREE.Shape();
+  scarShape.moveTo(sx,sy);
+  scarShape.lineTo(sx+.18+Math.random()*.25,sy+.28);
+  scarShape.lineTo(sx+.08,sy+.62+Math.random()*.3);
+  scarShape.lineTo(sx-.2,sy+.38);
+  scarShape.closePath();
+  const scarMesh=new THREE.Mesh(new THREE.ShapeGeometry(scarShape),mat(0x343936,1));
+  scarMesh.position.z=frontZ+.205;scarMesh.castShadow=false;base.add(scarMesh);
+  for(let branch=0;branch<2;branch++){
+   const crack=new THREE.Mesh(new THREE.BoxGeometry(.025,.35+Math.random()*.45,.018),dark);
+   crack.position.set(sx+(Math.random()-.5)*.35,sy+.45+Math.random()*.3,frontZ+.22);
+   crack.rotation.z=(Math.random()-.5)*.75;base.add(crack);
+  }
+ }
+ // Exterior electrical boxes, junction conduits and dangling service wires.
+ for(let service=0;service<2;service++){
+  const ex=(Math.random()-.5)*w*.7, ey=1.4+Math.random()*Math.max(1,h*.45);
+  const cabinet=new THREE.Mesh(new THREE.BoxGeometry(.42,.58,.18),trim);
+  cabinet.position.set(ex,ey,frontZ+.22);cabinet.castShadow=true;base.add(cabinet);
+  const conduit=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.9,6),rust);
+  conduit.position.set(ex+.27,ey-.48,frontZ+.22);conduit.rotation.z=.08;base.add(conduit);
+ }
  return base;
 }
 const buildingFallbacks=[];
