@@ -14,3 +14,44 @@
 .quality-label{pointer-events:auto;display:flex;align-items:center;gap:8px;color:#c8d0d4;font-size:10px;letter-spacing:1.5px}
 .quality-label select{background:#111a20e8;color:#e9dfc9;border:1px solid #9a7945;padding:7px 9px;font-size:10px;letter-spacing:1px;border-radius:2px;outline:none}
 @media(max-width:600px){header{flex-wrap:wrap;gap:8px}.quality-label{margin-left:auto}.quality-label select{padding:5px 6px}}
+
+
+/* CINEMATIC MAIN MENU */
+.menu-screen{position:fixed;inset:0;z-index:30;overflow:hidden;color:#e9e7df;background:linear-gradient(90deg,rgba(4,8,11,.88) 0%,rgba(5,9,12,.46) 48%,rgba(4,7,10,.88) 100%),linear-gradient(0deg,#05090deF 0%,transparent 35%,rgba(5,8,11,.5) 100%),radial-gradient(ellipse at 52% 43%,#657078 0%,#303b42 34%,#141c22 72%,#080c10 100%);font-family:Arial,sans-serif}
+.menu-screen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(3,6,8,.85)),repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.012) 4px);pointer-events:none}
+.menu-vignette{position:absolute;inset:0;box-shadow:inset 0 0 180px 45px #000b;pointer-events:none}
+.menu-screen:after{content:"";position:absolute;inset:0;opacity:.22;background-image:radial-gradient(ellipse at 52% 78%,rgba(176,187,185,.24),transparent 30%),linear-gradient(112deg,transparent 38%,rgba(208,174,119,.08) 49%,transparent 59%);pointer-events:none}
+.menu-topline,.menu-footer{position:absolute;left:4.2%;right:4.2%;display:flex;justify-content:space-between;z-index:2;color:#aab4b8;font-size:9px;letter-spacing:2.5px}
+.menu-topline{top:25px}.menu-topline i,.menu-brand p i{color:#bd985a;font-style:normal}.menu-version{color:#8c969a}
+.menu-brand{position:absolute;z-index:2;left:5.5%;top:17%;width:48%;text-shadow:0 4px 20px #000;pointer-events:none}
+.brand-kicker{color:#c7a46a;font-size:10px;letter-spacing:4px;margin-bottom:16px}
+.menu-brand h1{font-size:clamp(34px,6.1vw,82px);line-height:.92;letter-spacing:3px;margin:0;font-weight:900;color:#e3e7e6;text-shadow:0 2px 0 #69747a,0 5px 0 #20282d,0 12px 25px #000}
+.menu-brand h1 span{display:block;color:#aeb8bb}
+.brand-subtitle{font-size:clamp(26px,4vw,52px);font-weight:900;letter-spacing:12px;color:#a23a31;margin-top:8px;text-shadow:0 3px 12px #000}
+.brand-subtitle b{color:#c44b3c}.brand-rule{width:min(330px,80%);height:1px;background:linear-gradient(90deg,#c39b53,transparent);margin:23px 0 13px}
+.menu-brand p{font-size:10px;letter-spacing:5px;color:#c5ccce;margin:0}
+.menu-actions{position:absolute;z-index:4;right:5.2%;top:17%;width:min(330px,35vw);display:flex;flex-direction:column;gap:7px}
+.menu-button{width:100%;height:58px;display:grid;grid-template-columns:38px 1fr 18px;align-items:center;text-align:left;gap:10px;padding:0 14px;background:linear-gradient(105deg,rgba(13,20,25,.94),rgba(27,34,38,.78));border:1px solid rgba(172,184,184,.32);border-left:3px solid rgba(158,167,166,.45);color:#e5e8e5;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s;backdrop-filter:blur(8px)}
+.menu-button:hover,.menu-button:focus-visible{transform:translateX(-5px);border-color:#c39b53;border-left-color:#d6ad66;background:linear-gradient(105deg,rgba(45,40,30,.97),rgba(22,29,32,.92));box-shadow:0 8px 26px #0008;outline:none}
+.menu-button.primary{border-left-color:#c39b53;background:linear-gradient(105deg,rgba(69,54,32,.82),rgba(17,24,28,.9))}
+.menu-index{font:11px monospace;color:#c39b53;border-right:1px solid #9a794555;padding:8px 8px 8px 0}
+.menu-button b{display:block;font-size:14px;letter-spacing:.3px}.menu-button small{display:block;color:#89959a;font-size:8px;letter-spacing:1.7px;margin-top:4px}.menu-button>i{font-style:normal;color:#c39b53;font-size:25px}
+.mission-preview{position:absolute;z-index:3;left:5.5%;bottom:10%;width:min(340px,37vw);padding:14px 16px 13px;background:linear-gradient(130deg,rgba(8,14,18,.91),rgba(20,27,30,.72));border:1px solid #a68a5b88;box-shadow:0 12px 40px #0008;backdrop-filter:blur(8px)}
+.preview-label,.preview-meta{display:flex;justify-content:space-between;align-items:center;color:#b9c1c1;font-size:8px;letter-spacing:2px}.preview-label span{color:#c39b53}
+.preview-image{height:74px;margin:10px 0;background:linear-gradient(90deg,rgba(5,9,12,.1),rgba(5,9,12,.65)),linear-gradient(0deg,rgba(6,10,12,.85),transparent),radial-gradient(ellipse at 70% 70%,#a17a51 0%,#4b4d48 22%,#252f34 52%,#11191e 100%);border:1px solid #89939755;position:relative;display:flex;align-items:end;padding:8px 12px;overflow:hidden}
+.preview-image:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#d1b58a22 48%,transparent 62%),repeating-linear-gradient(90deg,transparent 0 30px,#05080944 31px 33px)}
+.preview-image b{position:relative;font-size:18px;letter-spacing:4px;color:#e4e6e1;text-shadow:0 2px 8px #000}
+.preview-crosshair{position:absolute;right:18%;top:20%;color:#d1b47d;font-size:25px;opacity:.7}
+.mission-preview h2{font-size:11px;letter-spacing:1.5px;color:#e5e5dd;margin:8px 0 5px}.mission-preview p{font-size:10px;line-height:1.5;color:#9da8aa;margin:0 0 10px}
+.mission-progress{height:3px;background:#4a5355;margin:8px 0}.mission-progress span{display:block;width:0;height:100%;background:#c39b53;transition:width .3s}.preview-meta{font-size:7px;color:#9ba5a7}
+.menu-footer{bottom:19px;color:#778388;font-size:8px}
+.menu-smoke{position:absolute;z-index:1;width:42vw;height:20vw;filter:blur(30px);opacity:.16;background:radial-gradient(ellipse,rgba(190,194,183,.55),transparent 68%);animation:smokeDrift 18s ease-in-out infinite alternate;pointer-events:none}.smoke-a{left:25%;bottom:9%}.smoke-b{right:18%;top:8%;animation-duration:24s;opacity:.1}
+@keyframes smokeDrift{from{transform:translate3d(-4%,4%,0) scale(.9)}to{transform:translate3d(8%,-7%,0) scale(1.16)}}
+.menu-dialog{display:none;position:fixed;inset:0;z-index:45;background:rgba(1,4,7,.82);align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(7px)}
+.menu-dialog.visible{display:flex}.dialog-card{position:relative;width:min(560px,100%);max-height:88vh;overflow:auto;padding:28px;background:linear-gradient(145deg,#202a30,#090e12);border:1px solid #a88a58;box-shadow:0 25px 90px #000d}
+.dialog-kicker{font-size:9px;letter-spacing:3px;color:#c39b53}.dialog-card h2{font-size:22px;letter-spacing:3px;color:#e8e5dc;margin:16px 0 20px}.dialog-close{position:absolute;right:18px;top:15px;background:none;border:0;color:#d9c49b;font-size:28px;cursor:pointer}
+.dialog-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;border-bottom:1px solid #ffffff18;color:#cbd1d0;font-size:12px}.dialog-row input,.dialog-row select{accent-color:#c39b53}.dialog-row input[type=range]{width:45%}.dialog-row select{background:#10171b;color:#eee;border:1px solid #8e754e;padding:7px}
+.dialog-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.dialog-actions button,.dialog-primary{background:#b28c4e;color:#101419;border:1px solid #d5b77c;padding:11px 17px;font-weight:bold;cursor:pointer}.dialog-secondary{background:#202b31!important;color:#e7dfcf!important;border-color:#68767b!important}
+.dialog-copy{font-size:13px;line-height:1.7;color:#b9c2c3}.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat-tile{background:#11191e;border:1px solid #ffffff18;padding:14px}.stat-tile b{display:block;color:#d8b77c;font-size:23px}.stat-tile span{font-size:9px;letter-spacing:1.5px;color:#9da8aa}
+@media(max-width:700px){.menu-topline{top:12px;left:5%;right:5%;font-size:7px;letter-spacing:1.4px}.menu-brand{top:10%;left:6%;width:88%}.menu-brand h1{font-size:clamp(30px,8vw,52px)}.brand-subtitle{font-size:28px;letter-spacing:8px}.brand-kicker{font-size:8px}.menu-brand p{font-size:8px}.menu-actions{top:auto;bottom:13%;right:5%;width:54%;gap:5px}.menu-button{height:47px;grid-template-columns:28px 1fr 12px;padding:0 8px;gap:6px}.menu-button b{font-size:12px}.menu-button small{font-size:6px;letter-spacing:1px}.menu-index{font-size:9px}.mission-preview{left:5%;bottom:13%;width:37%;padding:9px}.preview-image{height:48px;margin:6px 0}.preview-image b{font-size:12px}.mission-preview h2{font-size:8px}.mission-preview p{font-size:8px;line-height:1.3}.preview-label,.preview-meta{font-size:6px;letter-spacing:.8px}.menu-footer{bottom:7px;font-size:6px}.menu-screen:after{opacity:.13}}
+@media(max-width:390px){.menu-actions{width:58%;right:3%}.mission-preview{left:3%;width:34%}.menu-button{height:43px}.menu-button b{font-size:11px}.menu-brand{top:8%}}
