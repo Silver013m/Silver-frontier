@@ -174,6 +174,7 @@ try {
  // Selected photorealistic CC0 architecture assets from Mint. Keep procedural
  // facades as a reliable offline/CDN-failure fallback and for distant skyline.
  const architectureAssets=[
+  'https://tevy.dev/models/ruined-apartment-shell/v2/lod1.glb',
   'https://mint.gg/free-3d-models/download/abandoned-apartment-building.glb',
   'https://mint.gg/free-3d-models/download/destroyed-building-ruins.glb',
   'https://mint.gg/free-3d-models/download/ruined-skyscraper.glb',
