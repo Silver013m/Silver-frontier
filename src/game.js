@@ -73,7 +73,20 @@ function box(x,y,z,a,b,c,m){const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),
 const glass=mat(0x263943,.22,.55), concrete=mat(0x777b78,1), trim=mat(0x454b4a,.85), rust=mat(0x754b35,.9);
 function createBuilding(x,z,w,h,d){
  const base=new THREE.Group();base.position.set(x,0,z);scene.add(base);
- const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),Math.random()>.5?wall:sand);body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;base.add(body);
+ const facadeShape=new THREE.Shape();
+ const roofBreaks=Math.max(2,Math.floor(w/2.4));
+ facadeShape.moveTo(-w/2,0);
+ facadeShape.lineTo(w/2,0);
+ facadeShape.lineTo(w/2,h*.78);
+ for(let n=roofBreaks;n>=0;n--){
+  const px=-w/2+(n/roofBreaks)*w;
+  const py=h*(.82+Math.random()*.18);
+  facadeShape.lineTo(px,py);
+ }
+ facadeShape.lineTo(-w/2,0);
+ const bodyGeo=new THREE.ExtrudeGeometry(facadeShape,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.12,bevelThickness:.1,curveSegments:3});
+ bodyGeo.translate(0,0,-d/2);
+ const body=new THREE.Mesh(bodyGeo,Math.random()>.5?wall:sand);body.castShadow=true;body.receiveShadow=true;base.add(body);
  const floors=Math.max(2,Math.floor(h/2.1)), cols=Math.max(2,Math.floor(w/1.7));
  for(let floor=0;floor<floors;floor++)for(let col=0;col<cols;col++){
   const wx=-w/2+(col+.5)*w/cols, wy=1+floor*1.9;
@@ -82,7 +95,12 @@ function createBuilding(x,z,w,h,d){
   const pane=new THREE.Mesh(new THREE.BoxGeometry(.72,.76,.045),Math.random()>.25?glass:dark);pane.position.set(wx,wy,d/2+.14);base.add(pane);
   if(Math.random()>.72){const sill=new THREE.Mesh(new THREE.BoxGeometry(1.05,.12,.28),rust);sill.position.set(wx,wy-.55,d/2+.16);base.add(sill)}
  }
- const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.28,d+.35),trim);roof.position.y=h+.12;base.add(roof);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.18,d+.35),trim);roof.position.y=h*.91;base.add(roof);
+ for(let rubblePiece=0;rubblePiece<4;rubblePiece++){
+  const chunk=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.55,1),Math.random()>.5?concrete:rust);
+  chunk.position.set((Math.random()-.5)*w,h*(.78+Math.random()*.2),(Math.random()-.5)*d);
+  chunk.rotation.set(Math.random()*2,Math.random()*2,Math.random()*2);chunk.scale.set(1.5,.45,.8);chunk.castShadow=true;base.add(chunk);
+ }
  for(let k=0;k<Math.ceil(w/3);k++){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.12,.22,.16),rust);pillar.position.set(-w/2+k*3,h+.35,d/2);base.add(pillar)}
  if(Math.random()>.35){const ac=new THREE.Mesh(new THREE.BoxGeometry(1.1,.7,.8),dark);ac.position.set(w*.22,h+.58,-d*.15);ac.castShadow=true;base.add(ac)}
  if(Math.random()>.5){const damage=new THREE.Mesh(new THREE.DodecahedronGeometry(.75,0),dark);damage.scale.set(1.4,.7,.35);damage.position.set(-w*.22,h*.65,d/2+.1);base.add(damage)}
