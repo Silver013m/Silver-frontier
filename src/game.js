@@ -74,9 +74,17 @@ const glass=mat(0x263943,.22,.55), concrete=mat(0x777b78,1), trim=mat(0x454b4a,.
 function createBuilding(x,z,w,h,d){
  const base=new THREE.Group();base.position.set(x,0,z);scene.add(base);
  const facadeShape=new THREE.Shape();
- const roofBreaks=Math.max(3,Math.floor(w/1.8));
- facadeShape.moveTo(-w/2,0);facadeShape.lineTo(w/2,0);facadeShape.lineTo(w/2,h*.78);
- for(let n=roofBreaks;n>=0;n--){const px=-w/2+(n/roofBreaks)*w;const py=h*(.82+Math.random()*.18);facadeShape.lineTo(px,py)}
+ const roofBreaks=Math.max(7,Math.floor(w/1.05));
+ facadeShape.moveTo(-w/2,0);facadeShape.lineTo(w/2,0);
+ facadeShape.lineTo(w/2,h*(.42+Math.random()*.34));
+ // Deep, uneven blast-damaged roofline instead of a single rectangular silhouette.
+ for(let n=roofBreaks;n>=0;n--){
+  const px=-w/2+(n/roofBreaks)*w;
+  const section=Math.floor(n/2)%4;
+  const level=section===0?.96:section===1?.68:section===2?.84:.53;
+  const py=h*Math.max(.38,Math.min(1.02,level+(Math.random()-.5)*.24));
+  facadeShape.lineTo(px,py);
+ }
  facadeShape.lineTo(-w/2,0);
  const bodyGeo=new THREE.ExtrudeGeometry(facadeShape,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.1,bevelThickness:.08,curveSegments:3});bodyGeo.translate(0,0,-d/2);
  const body=new THREE.Mesh(bodyGeo,Math.random()>.5?wall:sand);body.castShadow=true;body.receiveShadow=true;base.add(body);
@@ -84,7 +92,13 @@ function createBuilding(x,z,w,h,d){
  const frontZ=d/2;
  for(let floor=0;floor<floors;floor++){
   const y=1.05+floor*2.35;if(y>h-.65)continue;
-  const slab=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.13,d+.12),concrete);slab.position.set(0,y-.92,0);slab.castShadow=true;slab.receiveShadow=true;base.add(slab);
+  // Broken, separated floor plates expose the damaged interior instead of a solid box.
+  const gap=.35+Math.random()*.8, leftW=(w-gap)*(.42+Math.random()*.18), rightW=w-gap-leftW;
+  const leftSlab=new THREE.Mesh(new THREE.BoxGeometry(leftW,.16,d+.18),concrete);
+  leftSlab.position.set(-w/2+leftW/2,y-.92,0);leftSlab.rotation.z=(Math.random()-.5)*.035;leftSlab.castShadow=true;leftSlab.receiveShadow=true;base.add(leftSlab);
+  const rightSlab=new THREE.Mesh(new THREE.BoxGeometry(rightW,.16,d*.72),concrete);
+  rightSlab.position.set(w/2-rightW/2,y-.92,-d*.08);rightSlab.rotation.z=(Math.random()-.5)*.04;rightSlab.castShadow=true;rightSlab.receiveShadow=true;base.add(rightSlab);
+  if(Math.random()>.35){const brokenEdge=new THREE.Mesh(new THREE.BoxGeometry(.5,.2,d*.48),rust);brokenEdge.position.set((Math.random()-.5)*w,y-.82,d*.22);brokenEdge.rotation.z=(Math.random()-.5)*.2;base.add(brokenEdge)}
   for(let col=0;col<cols;col++){
    const wx=-w/2+(col+.5)*w/cols;if(Math.random()<.13)continue;
    const ww=.72+Math.random()*.22,wh=.82+Math.random()*.2;
@@ -125,7 +139,14 @@ function createBuilding(x,z,w,h,d){
  const lintel=new THREE.Mesh(new THREE.BoxGeometry(doorW+.35,.18,.24),concrete);lintel.position.set(door.position.x,doorH+.12,frontZ+.15);base.add(lintel);
  const step=new THREE.Mesh(new THREE.BoxGeometry(doorW+.5,.16,.55),rust);step.position.set(door.position.x,.08,frontZ+.32);base.add(step);
  // Roof parapet, rooftop equipment and damaged slabs.
- const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.2,d+.35),trim);roof.position.y=h*.91;base.add(roof);
+ // Multiple offset roof fragments create a collapsed, irregular skyline.
+ const roofParts=2+Math.floor(Math.random()*3);
+ for(let rp=0;rp<roofParts;rp++){
+  const rw=w*(.22+Math.random()*.38),rd=d*(.25+Math.random()*.55);
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(rw,.18,rd),rp%2?trim:concrete);
+  plate.position.set((Math.random()-.5)*w*.55,h*(.78+Math.random()*.19),(Math.random()-.5)*d*.45);
+  plate.rotation.z=(Math.random()-.5)*.12;plate.rotation.x=(Math.random()-.5)*.1;plate.castShadow=true;base.add(plate);
+ }
  for(const edge of [-1,1]){const parapet=new THREE.Mesh(new THREE.BoxGeometry(w+.2,.48,.16),concrete);parapet.position.set(0,h*.94,edge*(d/2));base.add(parapet)}
  for(let unit=0;unit<1+Math.floor(Math.random()*3);unit++){
   const ac=new THREE.Group();ac.position.set((Math.random()-.5)*w*.65,h+.38,(Math.random()-.5)*d*.55);base.add(ac);
