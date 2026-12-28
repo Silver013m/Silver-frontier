@@ -18,3 +18,6 @@ To publish with GitHub Pages: open repository Settings → Pages → Build and d
 - Touch controls and responsive HUD.
 
 This is an early playable foundation, not a finished AAA game. Geometry, enemy behavior, animations, audio, mission depth and visual assets still need substantial development. Three.js and the display font are loaded from external CDNs, so internet access is required.
+
+## Weapon asset credits
+- Assault Rifle, Submachine Gun, Sniper Rifle and Pump Shotgun models by vinish.dev: https://vinish.dev/free-3d-models/weapons/ — Creative Commons Attribution 4.0 (CC BY 4.0). Models load as GLB assets at runtime; if the source is unavailable, the built-in weapon models remain as fallbacks.

@@ -1011,7 +1011,61 @@ function makeAltWeapon(id){
 }
 const alternateModels=['smg','sniper','shotgun'].map(makeAltWeapon);
 weaponModels.push(...alternateModels.map(x=>x.group));
+
 const weaponFlashes=[muzzleFlash,...alternateModels.map(x=>x.flash)];
+
+// Real game-ready GLB weapon assets by vinish.dev (CC BY 4.0).
+// The source models are loaded at runtime; authored weapon meshes remain as fallbacks.
+const weaponAssetSources=[
+ {url:'https://models.vinish.dev/weapons/assault-rifle.glb',length:1.04},
+ {url:'https://models.vinish.dev/weapons/submachine-gun.glb',length:.88},
+ {url:'https://models.vinish.dev/weapons/sniper-rifle.glb',length:1.30},
+ {url:'https://models.vinish.dev/weapons/pump-shotgun.glb',length:1.00}
+];
+function loadWeaponAsset(index,asset){
+ if(!modelLoader)return;
+ modelLoader.load(asset.url,gltf=>{
+  const fallback=weaponModels[index];
+  const holder=new THREE.Group();
+  const model=gltf.scene;
+  // Source weapons face +Z; the player camera looks down -Z.
+  model.rotation.y=Math.PI;
+  const rawBounds=new THREE.Box3().setFromObject(model);
+  const rawSize=rawBounds.getSize(new THREE.Vector3());
+  const sourceLength=Math.max(rawSize.x,rawSize.y,rawSize.z);
+  const scale=asset.length/Math.max(sourceLength,.001);
+  model.scale.setScalar(scale);
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model);
+  const center=bounds.getCenter(new THREE.Vector3());
+  model.position.set(.32-center.x,-.29-center.y,-.92-center.z);
+  model.traverse(o=>{
+   if(!o.isMesh)return;
+   o.castShadow=true;o.receiveShadow=true;
+   if(Array.isArray(o.material))o.material.forEach(m=>{if(m)m.needsUpdate=true});
+   else if(o.material)o.material.needsUpdate=true;
+  });
+  holder.add(model);
+  const flash=new THREE.Group();
+  flash.position.set(.32,-.22,-.92-asset.length*.53);
+  flash.visible=false;
+  const flare=new THREE.Mesh(
+   new THREE.SphereGeometry(.065,8,6),
+   new THREE.MeshBasicMaterial({color:0xffbd62,transparent:true,opacity:.94,depthWrite:false})
+  );
+  flare.scale.set(.8,.8,2.4);flash.add(flare);holder.add(flash);
+  gun.add(holder);
+  holder.visible=index===activeWeapon;
+  fallback.visible=false;
+  weaponModels[index]=holder;
+  weaponFlashes[index]=flash;
+  console.info('Loaded licensed weapon model:',weaponProfiles[index].name,asset.url);
+ },undefined,error=>{
+  console.warn('Weapon GLB unavailable; detailed fallback retained:',asset.url,error);
+ });
+}
+weaponAssetSources.forEach((asset,index)=>loadWeaponAsset(index,asset));
+
 function updateWeaponHud(){
  const p=weaponProfiles[activeWeapon];
  document.querySelector('#weapon-name').textContent=p.name;
