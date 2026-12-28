@@ -45,7 +45,48 @@ if (!THREE) {
   throw engineError || new Error('Three.js unavailable');
 }
 
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa6ad);scene.fog=new THREE.FogExp2(0x9aa6ad,.012);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xaeb4b5);scene.fog=new THREE.FogExp2(0xaeb4b5,.0105);
+// High-resolution procedural cinematic sky: layered storm clouds, dusty horizon and a soft sun halo.
+function makeCinematicSkyTexture(){
+ const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=1024;
+ const ctx=canvas.getContext('2d');
+ const sky=ctx.createLinearGradient(0,0,0,1024);
+ sky.addColorStop(0,'#303e4d');sky.addColorStop(.28,'#586873');sky.addColorStop(.58,'#879394');sky.addColorStop(.82,'#b3afa2');sky.addColorStop(1,'#c7b9a2');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,2048,1024);
+ // Warm, diffused sunlight breaking through the cloud deck.
+ const sunGlow=ctx.createRadialGradient(1510,480,12,1510,480,520);
+ sunGlow.addColorStop(0,'rgba(255,226,181,.68)');sunGlow.addColorStop(.22,'rgba(245,207,158,.25)');sunGlow.addColorStop(1,'rgba(245,207,158,0)');
+ ctx.fillStyle=sunGlow;ctx.fillRect(950,0,1098,1000);
+ // Broad cloud masses with soft multi-scale edges.
+ for(let layer=0;layer<5;layer++){
+  const yBase=180+layer*112;
+  for(let i=0;i<190;i++){
+   const x=Math.random()*2300-120,y=yBase+(Math.random()-.5)*(150+layer*22);
+   const rx=24+Math.random()*125,ry=9+Math.random()*38;
+   const shade=layer<2?42+Math.floor(Math.random()*35):75+Math.floor(Math.random()*55);
+   const alpha=.025+Math.random()*.075;
+   const cloud=ctx.createRadialGradient(x,y,2,x,y,rx);
+   cloud.addColorStop(0,'rgba('+shade+','+(shade+7)+','+(shade+12)+','+(alpha*2.8)+')');
+   cloud.addColorStop(.55,'rgba('+shade+','+(shade+7)+','+(shade+12)+','+alpha+')');
+   cloud.addColorStop(1,'rgba('+shade+','+(shade+7)+','+(shade+12)+',0)');
+   ctx.fillStyle=cloud;ctx.beginPath();ctx.ellipse(x,y,rx,ry,Math.random()*.18-.09,0,Math.PI*2);ctx.fill();
+  }
+ }
+ // Bright silver cloud rims and elongated high-altitude streaks.
+ for(let i=0;i<115;i++){
+  const x=Math.random()*2200-80,y=210+Math.random()*440,w=35+Math.random()*190;
+  const g=ctx.createLinearGradient(x-w,y,x+w,y);
+  g.addColorStop(0,'rgba(220,222,215,0)');g.addColorStop(.5,'rgba(224,226,220,'+(.025+Math.random()*.055)+')');g.addColorStop(1,'rgba(220,222,215,0)');
+  ctx.strokeStyle=g;ctx.lineWidth=2+Math.random()*9;ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x,y-5-Math.random()*12,x+w,y+Math.random()*8);ctx.stroke();
+ }
+ // Atmospheric dust haze near the skyline.
+ const haze=ctx.createLinearGradient(0,680,0,1024);
+ haze.addColorStop(0,'rgba(202,185,158,0)');haze.addColorStop(1,'rgba(205,187,158,.42)');
+ ctx.fillStyle=haze;ctx.fillRect(0,650,2048,374);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.mapping=THREE.UVMapping;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return texture;
+}
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(420,48,32),new THREE.MeshBasicMaterial({map:makeCinematicSkyTexture(),side:THREE.BackSide,depthWrite:false,fog:false}));
+skyDome.renderOrder=-1000;scene.add(skyDome);
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,450);camera.position.set(0,1.7,12);
 const renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<2,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
