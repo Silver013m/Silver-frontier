@@ -240,62 +240,8 @@ try {
  document.body.appendChild(status);
 }
 
- // Carve Rebuild CC0 damaged-city architecture pack.
- // These are real GLB building meshes; procedural buildings remain as a fallback.
- const architectureAssets=[
-  'https://www.getcarve.app/assets/rebuild-cottage-damaged.glb',
-  'https://www.getcarve.app/assets/rebuild-townhouse-damaged.glb',
-  'https://www.getcarve.app/assets/rebuild-cafe-damaged.glb',
-  'https://www.getcarve.app/assets/rebuild-apartments-damaged.glb',
-  'https://www.getcarve.app/assets/rebuild-clinic-damaged.glb',
-  'https://www.getcarve.app/assets/rebuild-market-damaged.glb'
- ];
- const architectureCache=new Map();
- const architectureStatus=document.createElement('div');
- let architectureLoaded=0,architectureFailed=0;
- architectureStatus.textContent='CITY MODELS 0/8 LOADED · 0 FAILED · 8 PENDING';
- architectureStatus.style.cssText='position:fixed;z-index:1100;top:10px;left:10px;padding:6px 9px;background:rgba(8,12,15,.78);border:1px solid rgba(205,174,112,.55);color:#e5d0a2;font:10px monospace;letter-spacing:1px;pointer-events:none';
- document.body.appendChild(architectureStatus);
- function updateArchitectureStatus(){
-  const pending=Math.max(0,8-architectureLoaded-architectureFailed);
-  architectureStatus.textContent='CITY MODELS '+architectureLoaded+'/8 LOADED · '+architectureFailed+' FAILED · '+pending+' PENDING';
- }
- function loadArchitecture(url){
-  if(!architectureCache.has(url))architectureCache.set(url,new Promise((resolve,reject)=>modelLoader.load(url,g=>resolve(g.scene),undefined,reject)));
-  return architectureCache.get(url);
- }
- async function replaceWithArchitecture(entry,index){
-  const url=architectureAssets[index%architectureAssets.length];
-  try{
-   const source=await loadArchitecture(url);
-   const model=source.clone(true);
-   let bounds=new THREE.Box3().setFromObject(model);
-   const size=bounds.getSize(new THREE.Vector3());
-   const targetHeight=8.5+((index*7)%7);
-   const scale=targetHeight/Math.max(size.y,.01);
-   model.scale.setScalar(scale);
-   model.rotation.y=((index*1.73)%6.28);
-   model.updateMatrixWorld(true);
-   bounds=new THREE.Box3().setFromObject(model);
-   const center=bounds.getCenter(new THREE.Vector3());
-   model.position.set(entry.x-center.x,-bounds.min.y,entry.z-center.z);
-   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide;o.material.needsUpdate=true}}});
-   scene.add(model);
-   entry.fallback.visible=false;
-   architectureLoaded++;
-   updateArchitectureStatus();
-   console.info('Carve Rebuild CC0 architecture loaded:',url,'at',entry.x,entry.z);
-  }catch(error){
-   architectureFailed++;
-   updateArchitectureStatus();
-   console.error('Carve architecture GLB failed; procedural fallback retained:',url,error);
-   entry.fallback.visible=true;
-  }
- }
- // Keep the detailed, local procedural city architecture visible. The current
- // Rebuild GLBs are deliberately not allowed to replace these richer facades:
- // their low-poly geometry was making the buildings look like simple blocks.
- console.info('SILVER FRONTIER: authored city blocks active:',authoredCityBuildings.length);
+ // The external Rebuild pack is intentionally not substituted for the richer
+ // authored facades until its binary files can be hosted locally and verified.
 function replaceVehicleWithGLB(fallback,url,x,z,rotation,scale=1){
  if(!modelLoader)return;
  modelLoader.load(url,gltf=>{
