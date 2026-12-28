@@ -83,7 +83,7 @@ function makeCinematicSkyTexture(){
  const haze=ctx.createLinearGradient(0,680,0,1024);
  haze.addColorStop(0,'rgba(202,185,158,0)');haze.addColorStop(1,'rgba(205,187,158,.42)');
  ctx.fillStyle=haze;ctx.fillRect(0,650,2048,374);
- const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.mapping=THREE.UVMapping;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return texture;
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.mapping=THREE.UVMapping;texture.anisotropy=1;return texture;
 }
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(420,48,32),new THREE.MeshBasicMaterial({map:makeCinematicSkyTexture(),side:THREE.BackSide,depthWrite:false,fog:false}));
 skyDome.renderOrder=-1000;scene.add(skyDome);
