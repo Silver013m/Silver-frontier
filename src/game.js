@@ -244,7 +244,29 @@ function createBuilding(x,z,w,h,d){
     const back=new THREE.Mesh(new THREE.BoxGeometry(breach.w*1.08,breach.h*1.08,.08),dark);
     back.position.set(wx,breach.y,-d/2+.16);base.add(back);
     const innerFloor=new THREE.Mesh(new THREE.BoxGeometry(breach.w+.28,.14,d*.72),concrete);
-    innerFloor.position.set(wx,breach.y-breach.h/2+.05,-d*.08);innerFloor.rotation.z=(Math.random()-.5)*.045;innerFloor.castShadow=true;base.add(innerFloor);
+    innerFloor.position.set(wx,breach.y-breach.h/2+.05,-d*.08);innerFloor.rotation.z=(Math.random()-.5)*.045;innerFloor.castShadow=true;innerFloor.receiveShadow=true;base.add(innerFloor);
+    // Recessed room returns make the breach read as a real cut through a building.
+    for(const side of [-1,1]){
+     const returnWall=new THREE.Mesh(new THREE.BoxGeometry(.12,breach.h*.9,d*.58),side<0?concrete:trim);
+     returnWall.position.set(wx+side*(breach.w/2+.035),breach.y,-d*.13);
+     returnWall.castShadow=true;returnWall.receiveShadow=true;base.add(returnWall);
+    }
+    const innerPartition=new THREE.Mesh(new THREE.BoxGeometry(breach.w*.82,breach.h*.72,.11),trim);
+    innerPartition.position.set(wx,breach.y+.02,-d*.39);base.add(innerPartition);
+    const roomShadow=new THREE.Mesh(new THREE.PlaneGeometry(breach.w*.78,breach.h*.64),new THREE.MeshBasicMaterial({color:0x101719}));
+    roomShadow.position.set(wx,breach.y+.02,-d*.325);base.add(roomShadow);
+    // Broken plaster, brick and concrete fragments sit on the exposed interior floor.
+    for(let debris=0;debris<5;debris++){
+     const chunk=new THREE.Mesh(new THREE.DodecahedronGeometry(.09+Math.random()*.16,0),debris%2?rust:concrete);
+     chunk.position.set(wx+(Math.random()-.5)*breach.w*.82,breach.y-breach.h/2+.18+Math.random()*.1,-d*.05+(Math.random()-.5)*d*.42);
+     chunk.rotation.set(Math.random()*2,Math.random()*2,Math.random()*2);
+     chunk.scale.set(1.2,.55,.8);chunk.castShadow=true;base.add(chunk);
+    }
+    if(Math.random()>.48){
+     const ceilingRubble=new THREE.Mesh(new THREE.BoxGeometry(breach.w*.65,.12,.42),concrete);
+     ceilingRubble.position.set(wx+(Math.random()-.5)*.18,breach.y+breach.h/2-.08,-d*.08);
+     ceilingRubble.rotation.z=(Math.random()-.5)*.18;ceilingRubble.castShadow=true;base.add(ceilingRubble);
+    }
     const jambL=new THREE.Mesh(new THREE.BoxGeometry(.13,breach.h+.12,d*.42),rust);
     jambL.position.set(wx-breach.w/2,breach.y,0);jambL.rotation.z=(Math.random()-.5)*.06;base.add(jambL);
     const jambR=jambL.clone();jambR.position.x=wx+breach.w/2;base.add(jambR);
@@ -557,12 +579,31 @@ const authoredCityBuildings=cityBlockSpecs.map((spec,index)=>{
   exposed.rotation.z=(Math.random()-.5)*.22;
   exposed.castShadow=true;building.add(exposed);
  }
- // Rubble apron at the base makes the buildings sit naturally in the street.
- for(let piece=0;piece<12;piece++){
-  const rubblePiece=new THREE.Mesh(new THREE.DodecahedronGeometry(.22+Math.random()*.48,1),piece%3===0?rust:concrete);
-  rubblePiece.position.set(spec.x+(Math.random()-.5)*(spec.w+3),.12+Math.random()*.22,spec.z+(Math.random()-.5)*(spec.d+3));
+ // Layered demolition apron: masonry chunks, broken concrete plates and exposed reinforcement.
+ for(let piece=0;piece<30;piece++){
+  const angle=Math.random()*Math.PI*2;
+  const radiusX=spec.w*.5+.35+Math.random()*2.15;
+  const radiusZ=spec.d*.5+.25+Math.random()*2.05;
+  const size=.13+Math.random()*.42;
+  const rubblePiece=new THREE.Mesh(new THREE.DodecahedronGeometry(size,piece%4===0?1:0),piece%4===0?rust:piece%3===0?trim:concrete);
+  rubblePiece.position.set(spec.x+Math.cos(angle)*radiusX,.07+Math.random()*.3,spec.z+Math.sin(angle)*radiusZ);
   rubblePiece.rotation.set(Math.random()*2,Math.random()*2,Math.random()*2);
-  rubblePiece.scale.set(1.25,.55,.9);rubblePiece.castShadow=true;scene.add(rubblePiece);
+  rubblePiece.scale.set(.75+Math.random()*1.25,.35+Math.random()*.55,.7+Math.random());
+  rubblePiece.castShadow=true;rubblePiece.receiveShadow=true;scene.add(rubblePiece);
+ }
+ // Larger fractured slab pieces anchor the rubble field to the damaged structure.
+ for(let slab=0;slab<5;slab++){
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(.55+Math.random()*1.15,.12+Math.random()*.12,.45+Math.random()*.95),slab%2?concrete:trim);
+  plate.position.set(spec.x+(Math.random()-.5)*(spec.w+2.6),.12+Math.random()*.12,spec.z+(Math.random()-.5)*(spec.d+2.4));
+  plate.rotation.set((Math.random()-.5)*.22,Math.random()*Math.PI,(Math.random()-.5)*.3);
+  plate.castShadow=true;plate.receiveShadow=true;scene.add(plate);
+ }
+ // Short bent rebar rods protrude from selected fallen slabs.
+ for(let rod=0;rod<3;rod++){
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.55+Math.random()*.55,6),rust);
+  bar.position.set(spec.x+(Math.random()-.5)*(spec.w+2),.34+Math.random()*.18,spec.z+(Math.random()-.5)*(spec.d+2));
+  bar.rotation.set(Math.random()*.45,Math.random()*Math.PI,Math.PI/2+(Math.random()-.5)*.65);
+  bar.castShadow=true;scene.add(bar);
  }
  return building;
 });
