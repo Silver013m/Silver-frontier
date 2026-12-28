@@ -872,7 +872,7 @@ function damage(){hp=Math.max(0,hp-10);document.querySelector('#health').textCon
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload();if(e.code==='Space'&&gameStarted&&jumpOffset===0)jumpVelocity=5.2});addEventListener('keyup',e=>keys[e.code]=false);let locked=false;
 const qualityControl=document.querySelector('#graphics-quality');
 function setGraphicsQuality(level){
- const settings={low:{ratio:mobileDevice?.68:.85,shadow:false,hemi:1.35,sun:2.5},medium:{ratio:mobileDevice?.82:1.05,shadow:!mobileDevice,hemi:2.1,sun:3.7},high:{ratio:mobileDevice?1.0:1.35,shadow:true,hemi:2.55,sun:4.8},ultra:{ratio:mobileDevice?1.2:1.7,shadow:true,hemi:3.0,sun:5.7}};
+ const settings={low:{ratio:mobileDevice ? .68 : .85,shadow:false,hemi:1.35,sun:2.5},medium:{ratio:mobileDevice ? .82 : 1.05,shadow:!mobileDevice,hemi:2.1,sun:3.7},high:{ratio:mobileDevice?1.0:1.35,shadow:true,hemi:2.55,sun:4.8},ultra:{ratio:mobileDevice?1.2:1.7,shadow:true,hemi:3.0,sun:5.7}};
  const q=settings[level]||settings.medium;renderer.setPixelRatio(Math.min(devicePixelRatio,q.ratio));renderer.shadowMap.enabled=q.shadow;hemi.intensity=q.hemi;sun.intensity=q.sun;
  const shadowSize=mobileDevice?(level==='ultra'?1024:level==='high'?768:512):(level==='ultra'?2048:level==='high'?1536:1024);
  sun.shadow.mapSize.set(shadowSize,shadowSize);sun.shadow.needsUpdate=true;
