@@ -167,18 +167,27 @@ function makeVehicle(x,z,rotation=0){
 // Real CC0 glTF assets. If the CDN is unavailable, the original fallback vehicles remain visible.
 let modelLoader=null;
 try {
- const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
- modelLoader=new GLTFLoader();
-} catch(error) { console.warn('GLTFLoader unavailable; using fallback vehicles.',error); }
+ let loaderModule;
+ try {
+  loaderModule=await import('three/addons/loaders/GLTFLoader.js');
+ } catch(firstError) {
+  console.warn('Import-map GLTFLoader failed; trying bundled loader.',firstError);
+  loaderModule=await import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js?bundle');
+ }
+ modelLoader=new loaderModule.GLTFLoader();
+ console.info('SILVER FRONTIER: GLTFLoader ready.');
+} catch(error) {
+ console.error('GLTFLoader unavailable; all external 3D models are disabled.',error);
+ const status=document.createElement('div');
+ status.textContent='3D MODEL LOADER ERROR — '+(error?.message||'unknown');
+ status.style.cssText='position:fixed;z-index:10000;top:50%;left:5%;right:5%;padding:12px;background:#300;color:#fff;text-align:center;font:12px monospace';
+ document.body.appendChild(status);
+}
 
  // Selected photorealistic CC0 architecture assets from Mint. Keep procedural
  // facades as a reliable offline/CDN-failure fallback and for distant skyline.
  const architectureAssets=[
-  'https://tevy.dev/models/ruined-apartment-shell/v2/lod1.glb',
-  'https://mint.gg/free-3d-models/download/abandoned-apartment-building.glb',
-  'https://mint.gg/free-3d-models/download/destroyed-building-ruins.glb',
-  'https://mint.gg/free-3d-models/download/ruined-skyscraper.glb',
-  'https://mint.gg/free-3d-models/download/realistic-city-building.glb'
+  'https://tevy.dev/models/ruined-apartment-shell/v2/lod1.glb'
  ];
  const architectureCache=new Map();
  function loadArchitecture(url){
@@ -200,10 +209,15 @@ try {
    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;o.material.needsUpdate=true}}});
    scene.add(model);
    entry.fallback.visible=false;
-  }catch(error){console.warn('Architecture asset unavailable; procedural building retained.',url,error)}
+   console.info('Architecture GLB loaded:',url,'at',entry.x,entry.z);
+  }catch(error){
+   console.error('Architecture GLB failed; procedural fallback retained:',url,error);
+   entry.fallback.visible=true;
+  }
  }
  if(modelLoader){
   const priority=[...buildingFallbacks].sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z)).slice(0,8);
+  console.info('Attempting real architecture GLBs for',priority.length,'nearby buildings.');
   priority.forEach((entry,index)=>replaceWithArchitecture(entry,index));
  }
 function replaceVehicleWithGLB(fallback,url,x,z,rotation,scale=1){
