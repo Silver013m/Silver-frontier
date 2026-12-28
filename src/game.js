@@ -218,11 +218,12 @@ try {
  const architectureCache=new Map();
  const architectureStatus=document.createElement('div');
  let architectureLoaded=0,architectureFailed=0;
- architectureStatus.textContent='CITY ASSETS 0/8';
+ architectureStatus.textContent='CITY MODELS 0/8 LOADED · 0 FAILED · 8 PENDING';
  architectureStatus.style.cssText='position:fixed;z-index:1100;top:10px;left:10px;padding:6px 9px;background:rgba(8,12,15,.78);border:1px solid rgba(205,174,112,.55);color:#e5d0a2;font:10px monospace;letter-spacing:1px;pointer-events:none';
  document.body.appendChild(architectureStatus);
  function updateArchitectureStatus(){
-  architectureStatus.textContent='CITY ASSETS '+architectureLoaded+'/8'+(architectureFailed?' · '+architectureFailed+' FALLBACK':'');
+  const pending=Math.max(0,8-architectureLoaded-architectureFailed);
+  architectureStatus.textContent='CITY MODELS '+architectureLoaded+'/8 LOADED · '+architectureFailed+' FAILED · '+pending+' PENDING';
  }
  function loadArchitecture(url){
   if(!architectureCache.has(url))architectureCache.set(url,new Promise((resolve,reject)=>modelLoader.load(url,g=>resolve(g.scene),undefined,reject)));
@@ -233,14 +234,17 @@ try {
   try{
    const source=await loadArchitecture(url);
    const model=source.clone(true);
-   const bounds=new THREE.Box3().setFromObject(model);
+   let bounds=new THREE.Box3().setFromObject(model);
    const size=bounds.getSize(new THREE.Vector3());
    const targetHeight=8.5+((index*7)%7);
    const scale=targetHeight/Math.max(size.y,.01);
    model.scale.setScalar(scale);
-   model.position.set(entry.x, -bounds.min.y*scale, entry.z);
    model.rotation.y=((index*1.73)%6.28);
-   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;o.material.needsUpdate=true}}});
+   model.updateMatrixWorld(true);
+   bounds=new THREE.Box3().setFromObject(model);
+   const center=bounds.getCenter(new THREE.Vector3());
+   model.position.set(entry.x-center.x,-bounds.min.y,entry.z-center.z);
+   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide;o.material.needsUpdate=true}}});
    scene.add(model);
    entry.fallback.visible=false;
    architectureLoaded++;
