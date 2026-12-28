@@ -171,6 +171,41 @@ function createBuilding(x,z,w,h,d){
 }
 const buildingFallbacks=[];
 for(let i=0;i<34;i++){const x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;if(Math.abs(x)<19&&Math.abs(z)<19)continue;const fallback=createBuilding(x,z,5+Math.random()*10,5+Math.random()*12,5+Math.random()*9);buildingFallbacks.push({fallback,x,z})}
+
+// Dense, authored city blocks around the player start: fixed footprints keep the
+// street skyline populated on every run instead of relying on random placement.
+const cityBlockSpecs=[
+ {x:-16,z:2,w:10.5,h:13,d:11},{x:16,z:0,w:11,h:16,d:12},
+ {x:-17,z:24,w:12,h:11,d:10},{x:17,z:25,w:10,h:14,d:12},
+ {x:-18,z:-24,w:11,h:17,d:12},{x:18,z:-25,w:12,h:12,d:11},
+ {x:-31,z:8,w:13,h:19,d:13},{x:31,z:7,w:13,h:18,d:12}
+];
+const authoredCityBuildings=cityBlockSpecs.map((spec,index)=>{
+ const building=createBuilding(spec.x,spec.z,spec.w,spec.h,spec.d);
+ building.userData.cityBlock=true;
+ // Exposed structural damage: fractured corner columns and hanging floor beams.
+ for(let side of [-1,1]){
+  const corner=new THREE.Mesh(new THREE.BoxGeometry(.24,spec.h*(.45+Math.random()*.25),.28),rust);
+  corner.position.set(side*(spec.w/2-.16),spec.h*.42,spec.d/2+.16);
+  corner.rotation.z=(Math.random()-.5)*.12;
+  corner.castShadow=true;building.add(corner);
+ }
+ for(let beam=0;beam<3;beam++){
+  const length=1.2+Math.random()*1.8;
+  const exposed=new THREE.Mesh(new THREE.BoxGeometry(length,.13,.16),concrete);
+  exposed.position.set((Math.random()-.5)*spec.w,spec.h*(.48+beam*.12),spec.d/2+.32);
+  exposed.rotation.z=(Math.random()-.5)*.22;
+  exposed.castShadow=true;building.add(exposed);
+ }
+ // Rubble apron at the base makes the buildings sit naturally in the street.
+ for(let piece=0;piece<12;piece++){
+  const rubblePiece=new THREE.Mesh(new THREE.DodecahedronGeometry(.22+Math.random()*.48,1),piece%3===0?rust:concrete);
+  rubblePiece.position.set(spec.x+(Math.random()-.5)*(spec.w+3),.12+Math.random()*.22,spec.z+(Math.random()-.5)*(spec.d+3));
+  rubblePiece.rotation.set(Math.random()*2,Math.random()*2,Math.random()*2);
+  rubblePiece.scale.set(1.25,.55,.9);rubblePiece.castShadow=true;scene.add(rubblePiece);
+ }
+ return building;
+});
 // Road, lane markings and street furniture.
 const roadMat=mat(0x343838,1),lineMat=mat(0xc0b89b,.9);
 const road=new THREE.Mesh(new THREE.PlaneGeometry(13,220),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,.005,-28);scene.add(road);
@@ -257,11 +292,10 @@ try {
    entry.fallback.visible=true;
   }
  }
- if(modelLoader){
-  const priority=[...buildingFallbacks].sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z)).slice(0,8);
-  console.info('Attempting real architecture GLBs for',priority.length,'nearby buildings.');
-  priority.forEach((entry,index)=>replaceWithArchitecture(entry,index));
- }
+ // Keep the detailed, local procedural city architecture visible. The current
+ // Rebuild GLBs are deliberately not allowed to replace these richer facades:
+ // their low-poly geometry was making the buildings look like simple blocks.
+ console.info('SILVER FRONTIER: authored city blocks active:',authoredCityBuildings.length);
 function replaceVehicleWithGLB(fallback,url,x,z,rotation,scale=1){
  if(!modelLoader)return;
  modelLoader.load(url,gltf=>{
