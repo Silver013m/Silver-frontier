@@ -108,23 +108,37 @@ function makeSurfaceTexture(base, fleck, count=9000){
 function makeFacadeTexture(){
  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1024;
  const ctx=canvas.getContext('2d');ctx.fillStyle='#85867f';ctx.fillRect(0,0,1024,1024);
- for(let i=0;i<26000;i++){
-  const v=65+Math.random()*115,a=.025+Math.random()*.12,r=.5+Math.random()*3;
-  ctx.fillStyle='rgba('+v+','+v+','+(v-4)+','+a+')';ctx.fillRect(Math.random()*1024,Math.random()*1024,r,r);
+ // Low-frequency mineral variation gives the wall a plaster/concrete body, not pixel noise.
+ for(let i=0;i<95;i++){
+  const x=Math.random()*1024,y=Math.random()*1024,rw=45+Math.random()*190,rh=35+Math.random()*170;
+  const g=ctx.createRadialGradient(x,y,4,x,y,Math.max(rw,rh));
+  const darkening=Math.random()>.48;
+  g.addColorStop(0,darkening?'rgba(42,47,45,.15)':'rgba(190,181,160,.17)');
+  g.addColorStop(1,'rgba(120,119,108,0)');
+  ctx.fillStyle=g;ctx.fillRect(x-rw,y-rh,rw*2,rh*2);
  }
- // Uneven damp stains and mineral streaks run down from the roofline.
- for(let i=0;i<46;i++){
-  const x=Math.random()*1024,y=Math.random()*230,w=8+Math.random()*42,h=90+Math.random()*500;
+ // Fine aggregate stays subtle at normal viewing distance.
+ for(let i=0;i<19000;i++){
+  const v=75+Math.random()*95,a=.018+Math.random()*.075,r=.45+Math.random()*1.8;
+  ctx.fillStyle='rgba('+v+','+v+','+(v-5)+','+a+')';ctx.fillRect(Math.random()*1024,Math.random()*1024,r,r);
+ }
+ // Faint horizontal casting/formwork seams and occasional repaired joints.
+ for(let y=128;y<1024;y+=128){
+  ctx.fillStyle='rgba(35,40,38,.075)';ctx.fillRect(0,y,1024,2);
+  ctx.fillStyle='rgba(220,211,190,.055)';ctx.fillRect(0,y+3,1024,2);
+ }
+ for(let i=0;i<34;i++){
+  const x=Math.random()*1024,y=Math.random()*1024,w=5+Math.random()*24,h=80+Math.random()*430;
   const g=ctx.createLinearGradient(x,y,x+w,y+h);
-  g.addColorStop(0,'rgba(35,40,38,'+(.08+Math.random()*.1)+')');
-  g.addColorStop(.55,'rgba(43,47,43,.07)');g.addColorStop(1,'rgba(43,47,43,0)');
+  g.addColorStop(0,'rgba(32,38,37,'+(.06+Math.random()*.1)+')');
+  g.addColorStop(.58,'rgba(43,47,43,.055)');g.addColorStop(1,'rgba(43,47,43,0)');
   ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
  }
- // Faded plaster repairs and exposed concrete patches.
- for(let i=0;i<24;i++){
-  const x=Math.random()*1024,y=Math.random()*1024,w=25+Math.random()*130,h=18+Math.random()*95;
-  ctx.fillStyle=i%2?'rgba(181,176,158,.12)':'rgba(42,48,46,.10)';
-  ctx.fillRect(x,y,w,h);
+ // Sparse chipped plaster reveals darker substrate at corners and edges.
+ for(let i=0;i<18;i++){
+  const x=Math.random()*1024,y=Math.random()*1024,w=18+Math.random()*70,h=12+Math.random()*48;
+  ctx.fillStyle=i%2?'rgba(185,177,157,.15)':'rgba(38,43,41,.14)';
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w*.82,y-h*.12);ctx.lineTo(x+w,y+h*.62);ctx.lineTo(x+w*.18,y+h);ctx.closePath();ctx.fill();
  }
  const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
  texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return texture;
@@ -168,7 +182,7 @@ function createBuilding(x,z,w,h,d){
   hole.moveTo(l,b);hole.lineTo(l,t);hole.lineTo(r,t);hole.lineTo(r,b);hole.closePath();facadeShape.holes.push(hole);
  }
  const bodyGeo=new THREE.ExtrudeGeometry(facadeShape,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.1,bevelThickness:.08,curveSegments:3});bodyGeo.translate(0,0,-d/2);
- const body=new THREE.Mesh(bodyGeo,Math.random()>.5?wall:sand);body.castShadow=true;body.receiveShadow=true;base.add(body);
+ const facadeMaterial=(Math.random()>.5?wall:sand).clone();facadeMaterial.color.setHex([0xb2b4ae,0xa9a79c,0x9c9d96,0xb7ad9a,0x92958f][Math.floor(Math.random()*5)]);const body=new THREE.Mesh(bodyGeo,facadeMaterial);body.castShadow=true;body.receiveShadow=true;base.add(body);
  for(let floor=0;floor<floors;floor++){
   const y=1.05+floor*2.35;if(y>h-.65)continue;
   // Broken, separated floor plates expose the damaged interior instead of a solid box.
@@ -385,7 +399,7 @@ function makeRoadSurfaceTexture(){
  texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return texture;
 }
 const roadTexture=makeRoadSurfaceTexture();
-const roadMat=new THREE.MeshStandardMaterial({color:0xbfc1bb,map:roadTexture,roughness:.94,metalness:.015});
+const roadBump=roadTexture.clone();roadBump.colorSpace=THREE.NoColorSpace;roadBump.needsUpdate=true;const roadMat=new THREE.MeshStandardMaterial({color:0x858985,map:roadTexture,bumpMap:roadBump,bumpScale:.075,roughness:.97,metalness:.008});
 const lineMat=mat(0xaaa58e,.94);
 const road=new THREE.Mesh(new THREE.PlaneGeometry(13,220,1,1),roadMat);
 road.rotation.x=-Math.PI/2;road.position.set(0,.005,-28);road.receiveShadow=true;scene.add(road);
