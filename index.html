@@ -20,6 +20,35 @@
     <button id="fire">FIRE</button><button id="reload">RELOAD</button>
     <div id="lookpad"></div>
   </div>
+  <main id="main-menu" class="menu-screen" aria-label="Main menu">
+    <div class="menu-vignette"></div><div class="menu-smoke smoke-a"></div><div class="menu-smoke smoke-b"></div>
+    <div class="menu-topline"><span>TACTICAL FPS <i>•</i> REALISTIC WAR EXPERIENCE</span><span class="menu-version">FIELD BUILD // 01</span></div>
+    <section class="menu-brand">
+      <div class="brand-kicker">OPERATIONAL COMMAND SYSTEM</div>
+      <h1>SILVER <span>FRONTIER</span></h1><div class="brand-subtitle">RED <b>ZONE</b></div>
+      <div class="brand-rule"></div><p>FIGHT <i>•</i> SURVIVE <i>•</i> WIN</p>
+    </section>
+    <section class="menu-actions" aria-label="Game menu">
+      <button class="menu-button primary" id="menu-continue"><span class="menu-index">01</span><span><b>ادامه بازی</b><small>CONTINUE CAMPAIGN</small></span><i>›</i></button>
+      <button class="menu-button" id="menu-new"><span class="menu-index">02</span><span><b>بازی جدید</b><small>START NEW CAMPAIGN</small></span><i>›</i></button>
+      <button class="menu-button" id="menu-settings"><span class="menu-index">03</span><span><b>تنظیمات</b><small>GAME CONFIGURATION</small></span><i>›</i></button>
+      <button class="menu-button" id="menu-stats"><span class="menu-index">04</span><span><b>آمار و موفقیت‌ها</b><small>STATS & ACHIEVEMENTS</small></span><i>›</i></button>
+      <button class="menu-button" id="menu-help"><span class="menu-index">05</span><span><b>راهنما</b><small>FIELD MANUAL</small></span><i>›</i></button>
+      <button class="menu-button" id="menu-exit"><span class="menu-index">06</span><span><b>خروج</b><small>EXIT GAME</small></span><i>›</i></button>
+    </section>
+    <aside class="mission-preview">
+      <div class="preview-label">CURRENT OPERATION <span>● ACTIVE</span></div>
+      <div class="preview-image"><div class="preview-crosshair">+</div><b>RED ZONE</b></div>
+      <h2 id="menu-mission-title">THE FALL // FIRST CONTACT</h2>
+      <p id="menu-mission-copy">Secure the entry street and eliminate nearby hostiles.</p>
+      <div class="mission-progress"><span id="menu-progress-fill"></span></div>
+      <div class="preview-meta"><span id="menu-progress-text">CAMPAIGN 0 / 24</span><span>VANTAGE CITY</span></div>
+    </aside>
+    <div class="menu-footer"><span>CLASSIFIED // SILVER UNIT</span><span>© SILVER FRONTIER</span></div>
+  </main>
+  <section id="menu-dialog" class="menu-dialog" aria-live="polite">
+    <div class="dialog-card"><div class="dialog-kicker">SILVER FRONTIER // COMMAND</div><button class="dialog-close" id="dialog-close" aria-label="Close">×</button><h2 id="dialog-title">SETTINGS</h2><div id="dialog-content"></div></div>
+  </section>
   <div id="result" class="hidden"><h1>AREA SECURED</h1><p>All hostile units eliminated.</p><button onclick="location.reload()">REDEPLOY</button></div>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
