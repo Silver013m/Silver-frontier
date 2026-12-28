@@ -109,3 +109,9 @@ button,select{font:inherit}
   #crouch{right:91px}
 }
 @media(prefers-reduced-motion:reduce){.menu-smoke{animation:none!important;transition:none!important}}
+
+/* Clear, persistent ADS feedback while the mobile aim toggle is active. */
+#hud.aiming #crosshair{width:8px;height:8px;opacity:.72}
+#hud.aiming #crosshair span{height:8px;left:3px;opacity:.7}
+#hud.aiming #crosshair i{width:8px;top:3px;opacity:.7}
+#aim[aria-pressed="true"]{background:linear-gradient(145deg,#d9b66f,#73532a);color:#fff;border-color:#ffe7ae;box-shadow:0 0 0 4px #d4b16f35,0 0 20px #d4b16f99}
