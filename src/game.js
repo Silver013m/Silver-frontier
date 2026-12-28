@@ -147,7 +147,8 @@ function createBuilding(x,z,w,h,d){
  if(Math.random()>.45){const dish=new THREE.Mesh(new THREE.CylinderGeometry(.35,.42,.08,16),trim);dish.position.set(w*.22,h+.9,-d*.15);dish.rotation.x=.45;base.add(dish)}
  if(Math.random()>.5){const hanging=new THREE.Mesh(new THREE.BoxGeometry(.08,1.2,.08),rust);hanging.position.set(-w*.28,h*.58,frontZ+.3);hanging.rotation.z=.25;base.add(hanging)}
 }
-for(let i=0;i<34;i++){const x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;if(Math.abs(x)<19&&Math.abs(z)<19)continue;createBuilding(x,z,5+Math.random()*10,5+Math.random()*12,5+Math.random()*9)}
+const buildingFallbacks=[];
+for(let i=0;i<34;i++){const x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;if(Math.abs(x)<19&&Math.abs(z)<19)continue;const fallback=createBuilding(x,z,5+Math.random()*10,5+Math.random()*12,5+Math.random()*9);buildingFallbacks.push({fallback,x,z})}
 // Road, lane markings and street furniture.
 const roadMat=mat(0x343838,1),lineMat=mat(0xc0b89b,.9);
 const road=new THREE.Mesh(new THREE.PlaneGeometry(13,220),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,.005,-28);scene.add(road);
@@ -168,6 +169,41 @@ try {
  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
  modelLoader=new GLTFLoader();
 } catch(error) { console.warn('GLTFLoader unavailable; using fallback vehicles.',error); }
+
+ // Selected photorealistic CC0 architecture assets from Mint. Keep procedural
+ // facades as a reliable offline/CDN-failure fallback and for distant skyline.
+ const architectureAssets=[
+  'https://mint.gg/free-3d-models/download/abandoned-apartment-building.glb',
+  'https://mint.gg/free-3d-models/download/destroyed-building-ruins.glb',
+  'https://mint.gg/free-3d-models/download/ruined-skyscraper.glb',
+  'https://mint.gg/free-3d-models/download/realistic-city-building.glb'
+ ];
+ const architectureCache=new Map();
+ function loadArchitecture(url){
+  if(!architectureCache.has(url))architectureCache.set(url,new Promise((resolve,reject)=>modelLoader.load(url,g=>resolve(g.scene),undefined,reject)));
+  return architectureCache.get(url);
+ }
+ async function replaceWithArchitecture(entry,index){
+  const url=architectureAssets[index%architectureAssets.length];
+  try{
+   const source=await loadArchitecture(url);
+   const model=source.clone(true);
+   const bounds=new THREE.Box3().setFromObject(model);
+   const size=bounds.getSize(new THREE.Vector3());
+   const targetHeight=8.5+((index*7)%7);
+   const scale=targetHeight/Math.max(size.y,.01);
+   model.scale.setScalar(scale);
+   model.position.set(entry.x, -bounds.min.y*scale, entry.z);
+   model.rotation.y=((index*1.73)%6.28);
+   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;o.material.needsUpdate=true}}});
+   scene.add(model);
+   entry.fallback.visible=false;
+  }catch(error){console.warn('Architecture asset unavailable; procedural building retained.',url,error)}
+ }
+ if(modelLoader){
+  const priority=[...buildingFallbacks].sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z)).slice(0,8);
+  priority.forEach((entry,index)=>replaceWithArchitecture(entry,index));
+ }
 function replaceVehicleWithGLB(fallback,url,x,z,rotation,scale=1){
  if(!modelLoader)return;
  modelLoader.load(url,gltf=>{
