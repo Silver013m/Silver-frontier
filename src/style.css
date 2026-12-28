@@ -17,7 +17,7 @@
 
 
 /* CINEMATIC MAIN MENU */
-.menu-screen{position:fixed;inset:0;z-index:30;overflow:hidden;color:#e9e7df;background:linear-gradient(90deg,rgba(4,8,11,.88) 0%,rgba(5,9,12,.46) 48%,rgba(4,7,10,.88) 100%),linear-gradient(0deg,#05090deF 0%,transparent 35%,rgba(5,8,11,.5) 100%),radial-gradient(ellipse at 52% 43%,#657078 0%,#303b42 34%,#141c22 72%,#080c10 100%);font-family:Arial,sans-serif}
+.menu-screen{display:none;position:fixed;inset:0;z-index:30;overflow:hidden;color:#e9e7df;background:linear-gradient(90deg,rgba(4,8,11,.88) 0%,rgba(5,9,12,.46) 48%,rgba(4,7,10,.88) 100%),linear-gradient(0deg,#05090deF 0%,transparent 35%,rgba(5,8,11,.5) 100%),radial-gradient(ellipse at 52% 43%,#657078 0%,#303b42 34%,#141c22 72%,#080c10 100%);font-family:Arial,sans-serif}
 .menu-screen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(3,6,8,.85)),repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.012) 4px);pointer-events:none}
 .menu-vignette{position:absolute;inset:0;box-shadow:inset 0 0 180px 45px #000b;pointer-events:none}
 .menu-screen:after{content:"";position:absolute;inset:0;opacity:.22;background-image:radial-gradient(ellipse at 52% 78%,rgba(176,187,185,.24),transparent 30%),linear-gradient(112deg,transparent 38%,rgba(208,174,119,.08) 49%,transparent 59%);pointer-events:none}
