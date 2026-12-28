@@ -878,7 +878,7 @@ if(qualityControl){qualityControl.value=matchMedia('(pointer:coarse)').matches?'
 
 const menu=document.querySelector('#main-menu'),dialog=document.querySelector('#menu-dialog'),dialogTitle=document.querySelector('#dialog-title'),dialogContent=document.querySelector('#dialog-content');
 const settingsKey='silver-frontier-settings-v1';
-let menuSettings={graphics:qualityControl?.value||'medium',sfx:65,music:18,sensitivity:100,language:'fa'};
+let menuSettings={graphics:qualityControl?.value||'medium',display:'windowed',controls:'auto',sfx:65,music:18,sensitivity:100,language:'fa'};
 try{menuSettings={...menuSettings,...JSON.parse(localStorage.getItem(settingsKey)||'{}')}}catch{}
 let audioContext=null,musicOscillators=[],musicGain=null;
 function persistSettings(){try{localStorage.setItem(settingsKey,JSON.stringify(menuSettings))}catch{}}
@@ -894,13 +894,13 @@ function showSettings(){openDialog('SETTINGS',`
  <label class="dialog-row">Sound effects <input id="setting-sfx" type="range" min="0" max="100" value="${menuSettings.sfx}"><b id="sfx-value">${menuSettings.sfx}%</b></label>
  <label class="dialog-row">Ambient music <input id="setting-music" type="range" min="0" max="100" value="${menuSettings.music}"><b id="music-value">${menuSettings.music}%</b></label>
  <label class="dialog-row">Mouse / touch sensitivity <input id="setting-sensitivity" type="range" min="50" max="200" value="${menuSettings.sensitivity}"><b id="sensitivity-value">${menuSettings.sensitivity}%</b></label>
- <label class="dialog-row">Language <select id="setting-language"><option value="fa">فارسی</option><option value="en">English</option></select></label>
+ <label class="dialog-row">Display mode <select id="setting-display"><option value="windowed">WINDOWED</option><option value="fullscreen">FULLSCREEN</option></select></label>\n <label class="dialog-row">Control layout <select id="setting-controls"><option value="auto">AUTO DETECT</option><option value="touch">TOUCH CONTROLS</option><option value="desktop">KEYBOARD / MOUSE</option></select></label>\n <label class="dialog-row">Language <select id="setting-language"><option value="fa">فارسی</option><option value="en">English</option></select></label>
  <div class="dialog-actions"><button id="settings-save">SAVE SETTINGS</button><button class="dialog-secondary" id="settings-back">BACK</button></div>`);
  const q=document.querySelector('#setting-graphics'),s=document.querySelector('#setting-sfx'),m=document.querySelector('#setting-music'),sen=document.querySelector('#setting-sensitivity'),lang=document.querySelector('#setting-language');
  q.value=menuSettings.graphics;lang.value=menuSettings.language;
  const bind=(input,out,key)=>input.addEventListener('input',()=>{menuSettings[key]=Number(input.value);document.querySelector(out).textContent=input.value+'%'});
  bind(s,'#sfx-value','sfx');bind(m,'#music-value','music');bind(sen,'#sensitivity-value','sensitivity');
- document.querySelector('#settings-save').onclick=()=>{menuSettings.graphics=q.value;menuSettings.language=lang.value;persistSettings();setGraphicsQuality(q.value);qualityControl.value=q.value;mouseSensitivity=.0022*(menuSettings.sensitivity/100);touchSensitivity=.004*(menuSettings.sensitivity/100);applyMenuLanguage(lang.value);if(musicGain&&audioContext)musicGain.gain.setTargetAtTime(menuSettings.music/100*.035,audioContext.currentTime,.25);closeDialog()};
+ document.querySelector('#settings-save').onclick=()=>{menuSettings.graphics=q.value;menuSettings.language=lang.value;menuSettings.display=display.value;menuSettings.controls=controls.value;persistSettings();setGraphicsQuality(q.value);qualityControl.value=q.value;mouseSensitivity=.0022*(menuSettings.sensitivity/100);touchSensitivity=.004*(menuSettings.sensitivity/100);applyMenuLanguage(lang.value);const touchMode=menuSettings.controls==='touch'||(menuSettings.controls==='auto'&&matchMedia('(pointer:coarse)').matches);document.querySelector('#touch').style.display=touchMode?'block':'none';if(menuSettings.display==='fullscreen'&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else if(menuSettings.display==='windowed'&&document.fullscreenElement)document.exitFullscreen?.();if(musicGain&&audioContext)musicGain.gain.setTargetAtTime(menuSettings.music/100*.035,audioContext.currentTime,.25);closeDialog()};
  document.querySelector('#settings-back').onclick=closeDialog;
 }
 function showStats(){const state=getCampaignState(),accuracy=playerStats.shots?Math.round(playerStats.hits/playerStats.shots*100):0;openDialog('STATS & ACHIEVEMENTS',`
