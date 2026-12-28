@@ -1,15 +1,31 @@
 let THREE;
-try {
-  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-} catch (primaryError) {
+const loadingStatus = document.querySelector('#loading small');
+function loadEngine(url, label) {
+  if (loadingStatus) loadingStatus.textContent = 'LOADING 3D ENGINE — ' + label;
+  return Promise.race([
+    import(url),
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label + ' timed out')), 7000))
+  ]);
+}
+const engineSources = [
+  ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js', 'JSDELIVR'],
+  ['https://unpkg.com/three@0.160.0/build/three.module.js', 'UNPKG'],
+  ['https://esm.sh/three@0.160.0', 'ESM.SH']
+];
+let engineError;
+for (const [url, label] of engineSources) {
   try {
-    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
-  } catch (fallbackError) {
-    const status = document.querySelector('#loading small');
-    if (status) status.textContent = 'ENGINE DOWNLOAD FAILED — CHECK INTERNET AND RELOAD';
-    console.error('SILVER FRONTIER could not load Three.js from either CDN.', primaryError, fallbackError);
-    throw fallbackError;
+    THREE = await loadEngine(url, label);
+    break;
+  } catch (error) {
+    engineError = error;
+    console.warn('Three.js source failed:', label, error);
   }
+}
+if (!THREE) {
+  if (loadingStatus) loadingStatus.textContent = '3D ENGINE COULD NOT LOAD. CHECK INTERNET, THEN RELOAD.';
+  console.error('SILVER FRONTIER could not load Three.js from available CDNs.', engineError);
+  throw engineError || new Error('Three.js unavailable');
 }
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa6ad);scene.fog=new THREE.FogExp2(0x9aa6ad,.012);
