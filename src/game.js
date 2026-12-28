@@ -1017,10 +1017,11 @@ const weaponFlashes=[muzzleFlash,...alternateModels.map(x=>x.flash)];
 // Verified game-ready GLB assets by vinish.dev (CC BY 4.0).
 // Keep the authored weapon visible until a valid GLB has actually loaded.
 const weaponAssetSources=[
- {url:'https://models.vinish.dev/weapons/assault-rifle.glb',length:1.38},
- {url:'https://models.vinish.dev/weapons/submachine-gun.glb',length:1.25},
- {url:'https://models.vinish.dev/weapons/sniper-rifle.glb',length:1.55},
- {url:'https://models.vinish.dev/weapons/pump-shotgun.glb',length:1.42}
+ // Target lengths match the published real-world dimensions of the source GLBs.
+ {url:'https://models.vinish.dev/weapons/assault-rifle.glb',length:.88},
+ {url:'https://models.vinish.dev/weapons/submachine-gun.glb',length:.70},
+ {url:'https://models.vinish.dev/weapons/sniper-rifle.glb',length:1.33},
+ {url:'https://models.vinish.dev/weapons/pump-shotgun.glb',length:1.03}
 ];
 const weaponAssetState=weaponProfiles.map(()=>({status:'loading',error:''}));
 function showWeaponAssetState(index){
