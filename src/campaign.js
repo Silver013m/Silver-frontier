@@ -78,4 +78,5 @@ function showEnding(p){
 }
 export function recordDecision(key,value){state.decisions[key]=value;save()}
 export function getCampaignState(){return structuredClone(state)}
+export function resetCampaign(){state=defaults();active=missions[0];save();updateHud();return getCampaignState()}
 updateHud();
