@@ -74,36 +74,78 @@ const glass=mat(0x263943,.22,.55), concrete=mat(0x777b78,1), trim=mat(0x454b4a,.
 function createBuilding(x,z,w,h,d){
  const base=new THREE.Group();base.position.set(x,0,z);scene.add(base);
  const facadeShape=new THREE.Shape();
- const roofBreaks=Math.max(2,Math.floor(w/2.4));
- facadeShape.moveTo(-w/2,0);
- facadeShape.lineTo(w/2,0);
- facadeShape.lineTo(w/2,h*.78);
- for(let n=roofBreaks;n>=0;n--){
-  const px=-w/2+(n/roofBreaks)*w;
-  const py=h*(.82+Math.random()*.18);
-  facadeShape.lineTo(px,py);
- }
+ const roofBreaks=Math.max(3,Math.floor(w/1.8));
+ facadeShape.moveTo(-w/2,0);facadeShape.lineTo(w/2,0);facadeShape.lineTo(w/2,h*.78);
+ for(let n=roofBreaks;n>=0;n--){const px=-w/2+(n/roofBreaks)*w;const py=h*(.82+Math.random()*.18);facadeShape.lineTo(px,py)}
  facadeShape.lineTo(-w/2,0);
- const bodyGeo=new THREE.ExtrudeGeometry(facadeShape,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.12,bevelThickness:.1,curveSegments:3});
- bodyGeo.translate(0,0,-d/2);
+ const bodyGeo=new THREE.ExtrudeGeometry(facadeShape,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.1,bevelThickness:.08,curveSegments:3});bodyGeo.translate(0,0,-d/2);
  const body=new THREE.Mesh(bodyGeo,Math.random()>.5?wall:sand);body.castShadow=true;body.receiveShadow=true;base.add(body);
- const floors=Math.max(2,Math.floor(h/2.1)), cols=Math.max(2,Math.floor(w/1.7));
- for(let floor=0;floor<floors;floor++)for(let col=0;col<cols;col++){
-  const wx=-w/2+(col+.5)*w/cols, wy=1+floor*1.9;
-  if(wy>h-.5)continue;
-  const frame=new THREE.Mesh(new THREE.BoxGeometry(.92,.98,.12),trim);frame.position.set(wx,wy,d/2+.065);base.add(frame);
-  const pane=new THREE.Mesh(new THREE.BoxGeometry(.72,.76,.045),Math.random()>.25?glass:dark);pane.position.set(wx,wy,d/2+.14);base.add(pane);
-  if(Math.random()>.72){const sill=new THREE.Mesh(new THREE.BoxGeometry(1.05,.12,.28),rust);sill.position.set(wx,wy-.55,d/2+.16);base.add(sill)}
+ const floors=Math.max(2,Math.floor(h/2.5)),cols=Math.max(2,Math.floor(w/1.55));
+ const frontZ=d/2;
+ for(let floor=0;floor<floors;floor++){
+  const y=1.05+floor*2.35;if(y>h-.65)continue;
+  const slab=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.13,d+.12),concrete);slab.position.set(0,y-.92,0);slab.castShadow=true;slab.receiveShadow=true;base.add(slab);
+  for(let col=0;col<cols;col++){
+   const wx=-w/2+(col+.5)*w/cols;if(Math.random()<.13)continue;
+   const ww=.72+Math.random()*.22,wh=.82+Math.random()*.2;
+   const recess=new THREE.Mesh(new THREE.BoxGeometry(ww+.2,wh+.2,.16),dark);recess.position.set(wx,y,frontZ+.025);base.add(recess);
+   const frame=new THREE.Mesh(new THREE.BoxGeometry(ww+.12,wh+.12,.11),trim);frame.position.set(wx,y,frontZ+.11);base.add(frame);
+   const pane=new THREE.Mesh(new THREE.BoxGeometry(ww,wh,.045),Math.random()>.28?glass:dark);pane.position.set(wx,y,frontZ+.18);base.add(pane);
+   if(Math.random()>.48){const mullion=new THREE.Mesh(new THREE.BoxGeometry(.045,wh,.035),rust);mullion.position.set(wx,y,frontZ+.21);base.add(mullion)}
+   if(Math.random()>.64){const sill=new THREE.Mesh(new THREE.BoxGeometry(ww+.32,.13,.38),concrete);sill.position.set(wx,y-wh*.62,frontZ+.22);base.add(sill)}
+   if(Math.random()>.78){const shutter=new THREE.Mesh(new THREE.BoxGeometry(ww+.12,.1,.12),rust);shutter.position.set(wx,y+wh*.57,frontZ+.18);base.add(shutter)}
+   if(Math.random()>.86){const broken=new THREE.Mesh(new THREE.BufferGeometry(),glass);const shard=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,.025),glass);shard.position.set(wx+.12,y-.1,frontZ+.23);shard.rotation.z=-.65;base.add(shard)}
+  }
+  if(Math.random()>.42){
+   const balcony=new THREE.Group();balcony.position.set((Math.random()-.5)*w*.55,y-.45,frontZ+.42);base.add(balcony);
+   const deck=new THREE.Mesh(new THREE.BoxGeometry(1.45,.12,.78),concrete);deck.position.y=-.12;balcony.add(deck);
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(1.45,.09,.07),trim);rail.position.set(0,.28,.34);balcony.add(rail);
+   for(let p=0;p<5;p++){const post=new THREE.Mesh(new THREE.BoxGeometry(.045,.4,.045),trim);post.position.set(-.68+p*.34,.08,.34);balcony.add(post)}
+   if(Math.random()>.55){const breakPart=new THREE.Mesh(new THREE.BoxGeometry(.52,.08,.08),rust);breakPart.position.set(.5,.2,.34);breakPart.rotation.z=.35;balcony.add(breakPart)}
+  }
  }
- const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.18,d+.35),trim);roof.position.y=h*.91;base.add(roof);
- for(let rubblePiece=0;rubblePiece<4;rubblePiece++){
-  const chunk=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.55,1),Math.random()>.5?concrete:rust);
+ // Side elevations receive their own windows, ledges and service details.
+ const sideCols=Math.max(2,Math.floor(d/2.1));
+ for(const side of [-1,1])for(let floor=0;floor<floors;floor++)for(let col=0;col<sideCols;col++){
+  const y=1.1+floor*2.35;if(y>h-.7||Math.random()<.18)continue;
+  const zz=-d/2+(col+.5)*d/sideCols;
+  const recess=new THREE.Mesh(new THREE.BoxGeometry(.15,.92,.78),dark);recess.position.set(side*(w/2+.025),y,zz);base.add(recess);
+  const pane=new THREE.Mesh(new THREE.BoxGeometry(.07,.72,.6),Math.random()>.35?glass:trim);pane.position.set(side*(w/2+.11),y,zz);base.add(pane);
+  const sill=new THREE.Mesh(new THREE.BoxGeometry(.28,.12,.92),concrete);sill.position.set(side*(w/2+.13),y-.5,zz);base.add(sill);
+ }
+ // Vertical structural ribs, damaged plaster bands and exposed rebar.
+ for(let k=0;k<=Math.floor(w/3);k++){
+  const px=-w/2+k*3;
+  const rib=new THREE.Mesh(new THREE.BoxGeometry(.16,h*.82,.2),trim);rib.position.set(px,h*.41,frontZ+.08);rib.castShadow=true;base.add(rib);
+  if(Math.random()>.48){const scar=new THREE.Mesh(new THREE.BoxGeometry(.28,.8,.08),rust);scar.position.set(px+.18,h*(.35+Math.random()*.35),frontZ+.17);scar.rotation.z=(Math.random()-.5)*.2;base.add(scar)}
+ }
+ // Entrance, lintel and recessed doorway.
+ const doorW=1.05,doorH=Math.min(2.15,h*.32);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(doorW,doorH,.12),dark);door.position.set((Math.random()-.5)*w*.5,doorH/2,frontZ+.12);base.add(door);
+ const lintel=new THREE.Mesh(new THREE.BoxGeometry(doorW+.35,.18,.24),concrete);lintel.position.set(door.position.x,doorH+.12,frontZ+.15);base.add(lintel);
+ const step=new THREE.Mesh(new THREE.BoxGeometry(doorW+.5,.16,.55),rust);step.position.set(door.position.x,.08,frontZ+.32);base.add(step);
+ // Roof parapet, rooftop equipment and damaged slabs.
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.2,d+.35),trim);roof.position.y=h*.91;base.add(roof);
+ for(const edge of [-1,1]){const parapet=new THREE.Mesh(new THREE.BoxGeometry(w+.2,.48,.16),concrete);parapet.position.set(0,h*.94,edge*(d/2));base.add(parapet)}
+ for(let unit=0;unit<1+Math.floor(Math.random()*3);unit++){
+  const ac=new THREE.Group();ac.position.set((Math.random()-.5)*w*.65,h+.38,(Math.random()-.5)*d*.55);base.add(ac);
+  const casing=new THREE.Mesh(new THREE.BoxGeometry(.95,.62,.72),dark);casing.castShadow=true;ac.add(casing);
+  const grille=new THREE.Mesh(new THREE.BoxGeometry(.62,.42,.035),trim);grille.position.z=.38;ac.add(grille);
+  for(let fin=0;fin<5;fin++){const slat=new THREE.Mesh(new THREE.BoxGeometry(.54,.025,.025),rust);slat.position.set(0,-.16+fin*.075,.405);ac.add(slat)}
+ }
+ // Drain pipes and hanging cables on the street-facing wall.
+ for(const side of [-1,1]){
+  const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,h*.82,8),rust);pipe.position.set(side*(w/2-.22),h*.41,frontZ+.24);pipe.castShadow=true;base.add(pipe);
+  for(let band=0;band<Math.floor(h/2.8);band++){const clamp=new THREE.Mesh(new THREE.BoxGeometry(.22,.07,.09),trim);clamp.position.set(side*(w/2-.22),1+band*2.8,frontZ+.24);base.add(clamp)}
+ }
+ // Rubble piles, broken masonry and scattered roof fragments.
+ for(let rubblePiece=0;rubblePiece<7;rubblePiece++){
+  const chunk=new THREE.Mesh(new THREE.DodecahedronGeometry(.28+Math.random()*.62,1),Math.random()>.5?concrete:rust);
   chunk.position.set((Math.random()-.5)*w,h*(.78+Math.random()*.2),(Math.random()-.5)*d);
   chunk.rotation.set(Math.random()*2,Math.random()*2,Math.random()*2);chunk.scale.set(1.5,.45,.8);chunk.castShadow=true;base.add(chunk);
  }
- for(let k=0;k<Math.ceil(w/3);k++){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.12,.22,.16),rust);pillar.position.set(-w/2+k*3,h+.35,d/2);base.add(pillar)}
- if(Math.random()>.35){const ac=new THREE.Mesh(new THREE.BoxGeometry(1.1,.7,.8),dark);ac.position.set(w*.22,h+.58,-d*.15);ac.castShadow=true;base.add(ac)}
- if(Math.random()>.5){const damage=new THREE.Mesh(new THREE.DodecahedronGeometry(.75,0),dark);damage.scale.set(1.4,.7,.35);damage.position.set(-w*.22,h*.65,d/2+.1);base.add(damage)}
+ if(Math.random()>.45){const dish=new THREE.Mesh(new THREE.CylinderGeometry(.35,.42,.08,16),trim);dish.position.set(w*.22,h+.9,-d*.15);dish.rotation.x=.45;base.add(dish)}
+ if(Math.random()>.5){const hanging=new THREE.Mesh(new THREE.BoxGeometry(.08,1.2,.08),rust);hanging.position.set(-w*.28,h*.58,frontZ+.3);hanging.rotation.z=.25;base.add(hanging)}
 }
 for(let i=0;i<34;i++){const x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;if(Math.abs(x)<19&&Math.abs(z)<19)continue;createBuilding(x,z,5+Math.random()*10,5+Math.random()*12,5+Math.random()*9)}
 // Road, lane markings and street furniture.
