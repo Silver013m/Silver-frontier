@@ -814,6 +814,70 @@ const vehicleA=makeVehicle(-9,-16,.18);
 const vehicleB=makeVehicle(12,-39,-.35);
 replaceVehicleWithGLB(vehicleA,'https://mint.gg/free-3d-models/download/armored-personnel-carrier.glb',-9,-16,.18,2.1);
 replaceVehicleWithGLB(vehicleB,'https://mint.gg/free-3d-models/download/armored-personnel-carrier.glb',12,-39,-.35,2.1);
+
+// STREET ENVIRONMENT PASS — street furniture, utility infrastructure and atmospheric depth.
+// Shared materials/geometries keep the additional city detail affordable on mobile GPUs.
+const lampMetal=mat(0x30383a,.72,.48),lampGlass=new THREE.MeshStandardMaterial({color:0xc9a66c,emissive:0x9b682d,emissiveIntensity:.22,roughness:.38}),cableMat=mat(0x171d20,.88),signMat=mat(0x253139,.82,.12),barrierMat=mat(0x777a72,.96),warningMat=mat(0xb58a45,.86);
+const poleGeo=new THREE.CylinderGeometry(.075,.13,6.6,8),poleBaseGeo=new THREE.CylinderGeometry(.2,.24,.34,8),lampHeadGeo=new THREE.BoxGeometry(.48,.16,.78),lampPanelGeo=new THREE.BoxGeometry(.34,.025,.56);
+const streetLampPositions=[];
+for(const side of [-1,1])for(let z=-108;z<=72;z+=36){
+ const pole=new THREE.Group();pole.position.set(side*9.42,0,z);scene.add(pole);streetLampPositions.push(pole.position.clone());
+ const base=new THREE.Mesh(poleBaseGeo,lampMetal);base.position.y=.17;base.castShadow=true;base.receiveShadow=true;pole.add(base);
+ const shaft=new THREE.Mesh(poleGeo,lampMetal);shaft.position.y=3.45;shaft.castShadow=true;shaft.receiveShadow=true;pole.add(shaft);
+ const armCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,6.25,0),new THREE.Vector3(-side*.28,6.45,0),new THREE.Vector3(-side*.82,6.48,0),new THREE.Vector3(-side*1.12,6.3,0)]);
+ const arm=new THREE.Mesh(new THREE.TubeGeometry(armCurve,10,.065,6,false),lampMetal);arm.castShadow=true;pole.add(arm);
+ const head=new THREE.Mesh(lampHeadGeo,lampMetal);head.position.set(-side*1.17,6.22,0);head.rotation.z=side*.035;head.castShadow=true;pole.add(head);
+ const panel=new THREE.Mesh(lampPanelGeo,lampGlass);panel.position.set(-side*1.17,6.125,0);pole.add(panel);
+ const access=new THREE.Mesh(new THREE.BoxGeometry(.19,.62,.12),trim);access.position.set(0,1.05,.105);pole.add(access);
+}
+// Sagging overhead power/telecom lines visually connect both sides of the damaged avenue.
+for(let z=-91;z<=53;z+=36){
+ for(let lane=0;lane<2;lane++){
+  const zz=z+lane*.42;
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-9.35,7.55-lane*.22,zz),new THREE.Vector3(-4.7,7.18-lane*.22,zz+.12),new THREE.Vector3(0,7.02-lane*.22,zz+.18),new THREE.Vector3(4.7,7.18-lane*.22,zz+.12),new THREE.Vector3(9.35,7.55-lane*.22,zz)]);
+  const wire=new THREE.Mesh(new THREE.TubeGeometry(curve,24,.012,4,false),cableMat);wire.castShadow=false;scene.add(wire);
+ }
+}
+// Restrained street signs and battered utility cabinets add scale cues to the street.
+function makeStreetSign(x,z,label,rotation=0){
+ const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=rotation;scene.add(group);
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,3.8,7),lampMetal);post.position.y=1.9;post.castShadow=true;group.add(post);
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#202b30';ctx.fillRect(0,0,512,128);ctx.strokeStyle='#c2a16b';ctx.lineWidth=7;ctx.strokeRect(5,5,502,118);
+ ctx.fillStyle='#e2d7bf';ctx.font='bold 43px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,256,66);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+ const face=new THREE.Mesh(new THREE.BoxGeometry(2.15,.56,.09),signMat);face.position.y=3.45;face.castShadow=true;group.add(face);
+ const graphic=new THREE.Mesh(new THREE.PlaneGeometry(2.02,.45),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));graphic.position.set(0,3.45,.052);group.add(graphic);
+ return group;
+}
+makeStreetSign(-7.12,-8,'VANTAGE AVE',0);
+makeStreetSign(7.12,-67,'SECTOR 04',Math.PI);
+// Concrete anti-vehicle blocks at the far ends of the avenue, leaving a clear central route.
+const barrierShape=new THREE.Shape();barrierShape.moveTo(-1.35,0);barrierShape.lineTo(1.35,0);barrierShape.lineTo(1.05,.82);barrierShape.lineTo(.78,1.12);barrierShape.lineTo(-.78,1.12);barrierShape.lineTo(-1.05,.82);barrierShape.closePath();
+const barrierGeo=new THREE.ExtrudeGeometry(barrierShape,{depth:1.15,bevelEnabled:true,bevelSegments:1,bevelSize:.045,bevelThickness:.045});
+for(const [x,z,rot] of [[-4.1,-116,.02],[4.1,-116,-.02],[-4.1,67,-.03],[4.1,67,.03]]){
+ const block=new THREE.Mesh(barrierGeo,barrierMat);block.position.set(x,.03,z);block.rotation.y=rot;block.castShadow=true;block.receiveShadow=true;scene.add(block);
+ const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.55,.16,.035),warningMat);stripe.position.set(x,.72,z+.59);stripe.rotation.z=-.22;stripe.castShadow=true;scene.add(stripe);
+}
+// Small grouped street clutter: bollards, damaged bins and electrical service boxes.
+const bollardGeo=new THREE.CylinderGeometry(.095,.13,.82,8),bollardCapGeo=new THREE.CylinderGeometry(.105,.105,.08,8);
+for(const [side,z] of [[-1,-78],[1,-28],[-1,42],[1,60]]){
+ for(let n=0;n<3;n++){
+  const x=side*(7.05+n*.38),zz=z+(n%2)*.12;
+  const post=new THREE.Mesh(bollardGeo,lampMetal);post.position.set(x,.41,zz);post.castShadow=true;post.receiveShadow=true;scene.add(post);
+  const cap=new THREE.Mesh(bollardCapGeo,warningMat);cap.position.set(x,.84,zz);scene.add(cap);
+ }
+ const cabinet=new THREE.Group();cabinet.position.set(side*8.95,.05,z+5);scene.add(cabinet);
+ const caseMesh=new THREE.Mesh(new THREE.BoxGeometry(.62,1.12,.42),trim);caseMesh.position.y=.56;caseMesh.castShadow=true;caseMesh.receiveShadow=true;cabinet.add(caseMesh);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.48,.82,.025),lampMetal);door.position.set(0,.57,.225);cabinet.add(door);
+ const latch=new THREE.Mesh(new THREE.BoxGeometry(.035,.16,.035),warningMat);latch.position.set(.17,.57,.25);cabinet.add(latch);
+}
+// Fine airborne dust catches the sun and gives the street a little atmospheric depth.
+// The point count is deliberately capped for phones.
+const dustCount=mobileDevice?65:150,dustPositions=new Float32Array(dustCount*3);
+for(let i=0;i<dustCount;i++){dustPositions[i*3]=(Math.random()-.5)*34;dustPositions[i*3+1]=.5+Math.random()*9;dustPositions[i*3+2]=-112+Math.random()*190}
+const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
+const dustField=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xd9c8a5,size:mobileDevice?.075:.11,transparent:true,opacity:.2,depthWrite:false,sizeAttenuation:true}));dustField.frustumCulled=false;scene.add(dustField);
 const gun=new THREE.Group();camera.add(gun);scene.add(camera);boxGun();
 function boxGun(){
  const m=mat(0x20272b,.32,.72),poly=mat(0x4b514c,.7,.25);
@@ -935,4 +999,4 @@ hold('fire',()=>{fireHeld=true;fire();lastAutoShot=performance.now()},()=>fireHe
 hold('sprint',()=>sprintHeld=true,()=>sprintHeld=false);hold('aim',()=>{aimHeld=true;document.querySelector('#aim').classList.add('active')},()=>{aimHeld=false;document.querySelector('#aim').classList.remove('active')});
 document.querySelector('#crouch').addEventListener('click',()=>{crouched=!crouched;document.querySelector('#crouch').classList.toggle('active',crouched)});
 document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(jumpOffset===0)jumpVelocity=5.2});document.querySelector('#reload').addEventListener('click',reload);
-let last=performance.now(),lastRender=0;const renderInterval=mobileDevice?1000/30:0;function loop(now){requestAnimationFrame(loop);if(document.hidden){last=now;return;}if(mobileDevice&&now-lastRender<renderInterval)return;const dt=Math.min((now-last)/1000,.05);last=now;lastRender=now;skyDome.position.copy(camera.position);if(!gameStarted){const menuTime=now*.001;camera.position.x=Math.sin(menuTime*.16)*.42;camera.position.y=1.72+Math.sin(menuTime*.11)*.035;camera.position.z=12+Math.cos(menuTime*.13)*.24;camera.rotation.order='YXZ';camera.rotation.y=-.035+Math.sin(menuTime*.12)*.025;camera.rotation.x=-.012+Math.sin(menuTime*.09)*.012;renderer.render(scene,camera);return;}const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-move.z,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x,mag=Math.hypot(f,r),norm=Math.max(1,mag),moving=mag>.08,sprinting=(keys.ShiftLeft||sprintHeld)&&moving&&!crouched,speed=(sprinting?10:7)*(crouched?.48:1);camera.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*r)/norm*dt*speed;camera.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*r)/norm*dt*speed;jumpVelocity-=14*dt;jumpOffset=Math.max(0,jumpOffset+jumpVelocity*dt);if(jumpOffset===0&&jumpVelocity<0)jumpVelocity=0;walkBobTime+=dt*(sprinting?13:8);const bob=moving&&jumpOffset===0&&!crouched?Math.sin(walkBobTime)*.025:0;camera.position.y=(crouched?1.12:1.7)+jumpOffset+bob;const targetFov=aimHeld?54:76;if(Math.abs(camera.fov-targetFov)>.08){camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*12);camera.updateProjectionMatrix();}if(fireHeld&&now-lastAutoShot>145){fire();lastAutoShot=now}camera.position.x=THREE.MathUtils.clamp(camera.position.x,-115,115);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-115,115);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;enemies.forEach(e=>{if(e.hp<=0)return;const dx=camera.position.x-e.g.position.x,dz=camera.position.z-e.g.position.z,d=Math.hypot(dx,dz);e.g.lookAt(camera.position.x,0,camera.position.z);if(d>4){e.g.position.x+=dx/d*dt*.8;e.g.position.z+=dz/d*dt*.8}else{e.attack-=dt;if(e.attack<=0){damage();e.attack=1.8}}});renderer.render(scene,camera)}requestAnimationFrame(loop);setTimeout(()=>{document.querySelector('#loading').style.display='none';document.querySelector('#hud').style.display='block'},800);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(qualityControl)setGraphicsQuality(qualityControl.value)});document.addEventListener('visibilitychange',()=>{last=performance.now();if(!document.hidden)lastRender=0});
+let last=performance.now(),lastRender=0;const renderInterval=mobileDevice?1000/30:0;function loop(now){requestAnimationFrame(loop);if(document.hidden){last=now;return;}if(mobileDevice&&now-lastRender<renderInterval)return;const dt=Math.min((now-last)/1000,.05);last=now;lastRender=now;skyDome.position.copy(camera.position);if(dustField.visible)dustField.rotation.y+=dt*.0018;if(!gameStarted){const menuTime=now*.001;camera.position.x=Math.sin(menuTime*.16)*.42;camera.position.y=1.72+Math.sin(menuTime*.11)*.035;camera.position.z=12+Math.cos(menuTime*.13)*.24;camera.rotation.order='YXZ';camera.rotation.y=-.035+Math.sin(menuTime*.12)*.025;camera.rotation.x=-.012+Math.sin(menuTime*.09)*.012;renderer.render(scene,camera);return;}const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-move.z,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x,mag=Math.hypot(f,r),norm=Math.max(1,mag),moving=mag>.08,sprinting=(keys.ShiftLeft||sprintHeld)&&moving&&!crouched,speed=(sprinting?10:7)*(crouched?.48:1);camera.position.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*r)/norm*dt*speed;camera.position.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*r)/norm*dt*speed;jumpVelocity-=14*dt;jumpOffset=Math.max(0,jumpOffset+jumpVelocity*dt);if(jumpOffset===0&&jumpVelocity<0)jumpVelocity=0;walkBobTime+=dt*(sprinting?13:8);const bob=moving&&jumpOffset===0&&!crouched?Math.sin(walkBobTime)*.025:0;camera.position.y=(crouched?1.12:1.7)+jumpOffset+bob;const targetFov=aimHeld?54:76;if(Math.abs(camera.fov-targetFov)>.08){camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*12);camera.updateProjectionMatrix();}if(fireHeld&&now-lastAutoShot>145){fire();lastAutoShot=now}camera.position.x=THREE.MathUtils.clamp(camera.position.x,-115,115);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-115,115);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;enemies.forEach(e=>{if(e.hp<=0)return;const dx=camera.position.x-e.g.position.x,dz=camera.position.z-e.g.position.z,d=Math.hypot(dx,dz);e.g.lookAt(camera.position.x,0,camera.position.z);if(d>4){e.g.position.x+=dx/d*dt*.8;e.g.position.z+=dz/d*dt*.8}else{e.attack-=dt;if(e.attack<=0){damage();e.attack=1.8}}});renderer.render(scene,camera)}requestAnimationFrame(loop);setTimeout(()=>{document.querySelector('#loading').style.display='none';document.querySelector('#hud').style.display='block'},800);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(qualityControl)setGraphicsQuality(qualityControl.value)});document.addEventListener('visibilitychange',()=>{last=performance.now();if(!document.hidden)lastRender=0});
