@@ -1,3 +1,20 @@
+import { completeMission, updateHud } from './campaign.js';
+
+function showStartupError(message) {
+  const panel = document.querySelector('#loading');
+  const status = document.querySelector('#loading small');
+  if (panel) panel.style.display = 'flex';
+  if (status) {
+    status.textContent = 'STARTUP ERROR: ' + String(message).slice(0, 150);
+    status.style.maxWidth = '90vw';
+    status.style.textAlign = 'center';
+    status.style.letterSpacing = '1px';
+    status.style.lineHeight = '1.6';
+  }
+}
+window.addEventListener('error', event => showStartupError(event.message || 'Unknown JavaScript error'));
+window.addEventListener('unhandledrejection', event => showStartupError(event.reason?.message || event.reason || 'Module loading failed'));
+
 let THREE;
 const loadingStatus = document.querySelector('#loading small');
 function loadEngine(url, label) {
