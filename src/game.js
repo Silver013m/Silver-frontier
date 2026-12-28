@@ -73,6 +73,15 @@ function box(x,y,z,a,b,c,m){const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),
 const glass=mat(0x263943,.22,.55), concrete=mat(0x777b78,1), trim=mat(0x454b4a,.85), rust=mat(0x754b35,.9);
 function createBuilding(x,z,w,h,d){
  const base=new THREE.Group();base.position.set(x,0,z);scene.add(base);
+ const floors=Math.max(2,Math.floor(h/2.5)),cols=Math.max(2,Math.floor(w/1.55));
+ const frontZ=d/2;
+ const brokenOpenings=[];
+ for(let floor=1;floor<floors;floor++)for(let col=0;col<cols;col++){
+  if(Math.random()>.17)continue;
+  const wx=-w/2+(col+.5)*w/cols, y=1.05+floor*2.35;
+  const ow=.82+Math.random()*.42, oh=1.12+Math.random()*.42;
+  if(y+oh/2<h-.35)brokenOpenings.push({floor,col,x:wx,y,w:ow,h:oh});
+ }
  const facadeShape=new THREE.Shape();
  const roofBreaks=Math.max(7,Math.floor(w/1.05));
  facadeShape.moveTo(-w/2,0);facadeShape.lineTo(w/2,0);
@@ -86,10 +95,13 @@ function createBuilding(x,z,w,h,d){
   facadeShape.lineTo(px,py);
  }
  facadeShape.lineTo(-w/2,0);
+ // Cut irregular rectangular breaches directly into the extruded facade.
+ for(const opening of brokenOpenings){
+  const hole=new THREE.Path(),l=opening.x-opening.w/2,r=opening.x+opening.w/2,b=opening.y-opening.h/2,t=opening.y+opening.h/2;
+  hole.moveTo(l,b);hole.lineTo(l,t);hole.lineTo(r,t);hole.lineTo(r,b);hole.closePath();facadeShape.holes.push(hole);
+ }
  const bodyGeo=new THREE.ExtrudeGeometry(facadeShape,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.1,bevelThickness:.08,curveSegments:3});bodyGeo.translate(0,0,-d/2);
  const body=new THREE.Mesh(bodyGeo,Math.random()>.5?wall:sand);body.castShadow=true;body.receiveShadow=true;base.add(body);
- const floors=Math.max(2,Math.floor(h/2.5)),cols=Math.max(2,Math.floor(w/1.55));
- const frontZ=d/2;
  for(let floor=0;floor<floors;floor++){
   const y=1.05+floor*2.35;if(y>h-.65)continue;
   // Broken, separated floor plates expose the damaged interior instead of a solid box.
@@ -100,7 +112,26 @@ function createBuilding(x,z,w,h,d){
   rightSlab.position.set(w/2-rightW/2,y-.92,-d*.08);rightSlab.rotation.z=(Math.random()-.5)*.04;rightSlab.castShadow=true;rightSlab.receiveShadow=true;base.add(rightSlab);
   if(Math.random()>.35){const brokenEdge=new THREE.Mesh(new THREE.BoxGeometry(.5,.2,d*.48),rust);brokenEdge.position.set((Math.random()-.5)*w,y-.82,d*.22);brokenEdge.rotation.z=(Math.random()-.5)*.2;base.add(brokenEdge)}
   for(let col=0;col<cols;col++){
-   const wx=-w/2+(col+.5)*w/cols;if(Math.random()<.13)continue;
+   const wx=-w/2+(col+.5)*w/cols;
+   const breach=brokenOpenings.find(o=>o.floor===floor&&o.col===col);
+   if(breach){
+    const back=new THREE.Mesh(new THREE.BoxGeometry(breach.w*1.08,breach.h*1.08,.08),dark);
+    back.position.set(wx,breach.y,-d/2+.16);base.add(back);
+    const innerFloor=new THREE.Mesh(new THREE.BoxGeometry(breach.w+.28,.14,d*.72),concrete);
+    innerFloor.position.set(wx,breach.y-breach.h/2+.05,-d*.08);innerFloor.rotation.z=(Math.random()-.5)*.045;innerFloor.castShadow=true;base.add(innerFloor);
+    const jambL=new THREE.Mesh(new THREE.BoxGeometry(.13,breach.h+.12,d*.42),rust);
+    jambL.position.set(wx-breach.w/2,breach.y,0);jambL.rotation.z=(Math.random()-.5)*.06;base.add(jambL);
+    const jambR=jambL.clone();jambR.position.x=wx+breach.w/2;base.add(jambR);
+    const lintel=new THREE.Mesh(new THREE.BoxGeometry(breach.w+.3,.16,d*.55),concrete);
+    lintel.position.set(wx,breach.y+breach.h/2,0);lintel.rotation.z=(Math.random()-.5)*.04;base.add(lintel);
+    if(Math.random()>.42){
+     const hangingBeam=new THREE.Mesh(new THREE.BoxGeometry(.12,.9+Math.random()*.6,.14),rust);
+     hangingBeam.position.set(wx+(Math.random()-.5)*breach.w,breach.y+breach.h*.28,frontZ+.08);
+     hangingBeam.rotation.z=(Math.random()-.5)*.3;base.add(hangingBeam);
+    }
+    continue;
+   }
+   if(Math.random()<.13)continue;
    const ww=.72+Math.random()*.22,wh=.82+Math.random()*.2;
    const recess=new THREE.Mesh(new THREE.BoxGeometry(ww+.2,wh+.2,.16),dark);recess.position.set(wx,y,frontZ+.025);base.add(recess);
    const frame=new THREE.Mesh(new THREE.BoxGeometry(ww+.12,wh+.12,.11),trim);frame.position.set(wx,y,frontZ+.11);base.add(frame);
@@ -112,10 +143,12 @@ function createBuilding(x,z,w,h,d){
   }
   if(Math.random()>.42){
    const balcony=new THREE.Group();balcony.position.set((Math.random()-.5)*w*.55,y-.45,frontZ+.42);base.add(balcony);
-   const deck=new THREE.Mesh(new THREE.BoxGeometry(1.45,.12,.78),concrete);deck.position.y=-.12;balcony.add(deck);
-   const rail=new THREE.Mesh(new THREE.BoxGeometry(1.45,.09,.07),trim);rail.position.set(0,.28,.34);balcony.add(rail);
-   for(let p=0;p<5;p++){const post=new THREE.Mesh(new THREE.BoxGeometry(.045,.4,.045),trim);post.position.set(-.68+p*.34,.08,.34);balcony.add(post)}
-   if(Math.random()>.55){const breakPart=new THREE.Mesh(new THREE.BoxGeometry(.52,.08,.08),rust);breakPart.position.set(.5,.2,.34);breakPart.rotation.z=.35;balcony.add(breakPart)}
+   const deck=new THREE.Mesh(new THREE.BoxGeometry(1.45,.16,.9),concrete);deck.position.set(0,-.12,.06);deck.rotation.z=(Math.random()-.5)*.035;deck.castShadow=true;balcony.add(deck);
+   const sideWall=new THREE.Mesh(new THREE.BoxGeometry(.1,.42,.86),concrete);sideWall.position.set(-.68,.04,.06);sideWall.rotation.z=.05;balcony.add(sideWall);
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(1.34,.075,.065),trim);rail.position.set(.04,.28,.43);balcony.add(rail);
+   for(let p=0;p<5;p++){const post=new THREE.Mesh(new THREE.BoxGeometry(.045,.4,.045),trim);post.position.set(-.58+p*.31,.08,.43);balcony.add(post)}
+   if(Math.random()>.55){const breakPart=new THREE.Mesh(new THREE.BoxGeometry(.58,.1,.1),rust);breakPart.position.set(.5,.2,.43);breakPart.rotation.z=.35;balcony.add(breakPart)}
+   if(Math.random()>.62){const underside=new THREE.Mesh(new THREE.BoxGeometry(.12,.65,.14),rust);underside.position.set(.48,-.42,.12);underside.rotation.z=-.22;balcony.add(underside)}
   }
  }
  // Side elevations receive their own windows, ledges and service details.
