@@ -57,27 +57,50 @@ function makeCinematicSkyTexture(){
  const sunGlow=ctx.createRadialGradient(1510,480,12,1510,480,520);
  sunGlow.addColorStop(0,'rgba(255,226,181,.68)');sunGlow.addColorStop(.22,'rgba(245,207,158,.25)');sunGlow.addColorStop(1,'rgba(245,207,158,0)');
  ctx.fillStyle=sunGlow;ctx.fillRect(950,0,1098,1000);
- // Broad cloud masses with soft multi-scale edges.
- for(let layer=0;layer<5;layer++){
-  const yBase=180+layer*112;
-  for(let i=0;i<190;i++){
-   const x=Math.random()*2300-120,y=yBase+(Math.random()-.5)*(150+layer*22);
-   const rx=24+Math.random()*125,ry=9+Math.random()*38;
-   const shade=layer<2?42+Math.floor(Math.random()*35):75+Math.floor(Math.random()*55);
-   const alpha=.025+Math.random()*.075;
-   const cloud=ctx.createRadialGradient(x,y,2,x,y,rx);
-   cloud.addColorStop(0,'rgba('+shade+','+(shade+7)+','+(shade+12)+','+(alpha*2.8)+')');
-   cloud.addColorStop(.55,'rgba('+shade+','+(shade+7)+','+(shade+12)+','+alpha+')');
-   cloud.addColorStop(1,'rgba('+shade+','+(shade+7)+','+(shade+12)+',0)');
-   ctx.fillStyle=cloud;ctx.beginPath();ctx.ellipse(x,y,rx,ry,Math.random()*.18-.09,0,Math.PI*2);ctx.fill();
+ // Strong, clearly visible layered storm-cloud banks with dark undersides and sunlit edges.
+ // Large overlapping cloud towers establish recognizable volume even on phone displays.
+ for(let bank=0;bank<7;bank++){
+  const y=155+bank*105;
+  const drift=(bank%2)*180;
+  for(let tower=0;tower<18;tower++){
+   const x=tower*132-110+drift+(Math.random()-.5)*70;
+   const cy=y+(Math.random()-.5)*70;
+   const width=85+Math.random()*105;
+   const height=34+Math.random()*54;
+   const darkTone=25+Math.floor(Math.random()*28);
+   const shade=ctx.createRadialGradient(x,cy-height*.15,4,x,cy,width*1.12);
+   shade.addColorStop(0,'rgba('+(darkTone+42)+','+(darkTone+48)+','+(darkTone+54)+',.48)');
+   shade.addColorStop(.42,'rgba('+(darkTone+18)+','+(darkTone+25)+','+(darkTone+31)+',.43)');
+   shade.addColorStop(.78,'rgba('+darkTone+','+(darkTone+7)+','+(darkTone+13)+',.28)');
+   shade.addColorStop(1,'rgba('+darkTone+','+(darkTone+7)+','+(darkTone+13)+',0)');
+   ctx.fillStyle=shade;ctx.beginPath();ctx.ellipse(x,cy,width,height,(Math.random()-.5)*.12,0,Math.PI*2);ctx.fill();
+   // Puffy upper lobes create a broken, turbulent cloud silhouette.
+   for(let puff=0;puff<5;puff++){
+    const px=x+(Math.random()-.5)*width*1.35;
+    const py=cy-height*.42-Math.random()*height*.35;
+    const pr=18+Math.random()*39;
+    const puffGrad=ctx.createRadialGradient(px-pr*.2,py-pr*.3,2,px,py,pr);
+    puffGrad.addColorStop(0,'rgba(151,164,168,.36)');
+    puffGrad.addColorStop(.5,'rgba(91,108,116,.32)');
+    puffGrad.addColorStop(1,'rgba(45,57,65,0)');
+    ctx.fillStyle=puffGrad;ctx.beginPath();ctx.arc(px,py,pr,0,Math.PI*2);ctx.fill();
+   }
   }
  }
- // Bright silver cloud rims and elongated high-altitude streaks.
- for(let i=0;i<115;i++){
-  const x=Math.random()*2200-80,y=210+Math.random()*440,w=35+Math.random()*190;
+ // Deep horizontal cloud shelf and brighter silver edges catching the low sun.
+ const shelf=ctx.createLinearGradient(0,350,0,760);
+ shelf.addColorStop(0,'rgba(25,34,42,0)');
+ shelf.addColorStop(.45,'rgba(28,38,46,.42)');
+ shelf.addColorStop(1,'rgba(35,45,51,.08)');
+ ctx.fillStyle=shelf;ctx.fillRect(0,330,2048,450);
+ for(let i=0;i<260;i++){
+  const x=Math.random()*2200-80,y=245+Math.random()*430,w=45+Math.random()*230;
   const g=ctx.createLinearGradient(x-w,y,x+w,y);
-  g.addColorStop(0,'rgba(220,222,215,0)');g.addColorStop(.5,'rgba(224,226,220,'+(.025+Math.random()*.055)+')');g.addColorStop(1,'rgba(220,222,215,0)');
-  ctx.strokeStyle=g;ctx.lineWidth=2+Math.random()*9;ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x,y-5-Math.random()*12,x+w,y+Math.random()*8);ctx.stroke();
+  g.addColorStop(0,'rgba(220,226,225,0)');
+  g.addColorStop(.42,'rgba(224,231,228,'+(.07+Math.random()*.13)+')');
+  g.addColorStop(1,'rgba(220,226,225,0)');
+  ctx.strokeStyle=g;ctx.lineWidth=3+Math.random()*12;
+  ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x,y-8-Math.random()*20,x+w,y+Math.random()*10);ctx.stroke();
  }
  // Atmospheric dust haze near the skyline.
  const haze=ctx.createLinearGradient(0,680,0,1024);
@@ -91,12 +114,12 @@ const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,450);camer
 const renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<2,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;
 document.body.appendChild(renderer.domElement);
-const hemi=new THREE.HemisphereLight(0xc9d8e2,0x514638,1.65);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffe2b4,2.65);sun.position.set(-35,55,25);sun.castShadow=true;
+const hemi=new THREE.HemisphereLight(0xd7e5ef,0x514638,2.15);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffd9a6,3.8);sun.position.set(-35,55,25);sun.castShadow=true;
 sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.bias=-.00025;scene.add(sun);
-const fill=new THREE.DirectionalLight(0x9ab3c5,.55);fill.position.set(30,18,-35);scene.add(fill);
+const fill=new THREE.DirectionalLight(0xa9c8df,1.0);fill.position.set(30,18,-35);scene.add(fill);
 function makeSurfaceTexture(base, fleck, count=9000){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
  const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);
@@ -459,7 +482,7 @@ function damage(){hp=Math.max(0,hp-10);document.querySelector('#health').textCon
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload()});addEventListener('keyup',e=>keys[e.code]=false);let locked=false;
 const qualityControl=document.querySelector('#graphics-quality');
 function setGraphicsQuality(level){
- const settings={low:{ratio:0.85,shadow:false,hemi:.95,sun:1.8},medium:{ratio:1.05,shadow:true,hemi:1.3,sun:2.2},high:{ratio:1.35,shadow:true,hemi:1.65,sun:2.65},ultra:{ratio:1.7,shadow:true,hemi:1.8,sun:3.0}};
+ const settings={low:{ratio:0.85,shadow:false,hemi:.95,sun:1.8},medium:{ratio:1.05,shadow:true,hemi:1.75,sun:3.0},high:{ratio:1.35,shadow:true,hemi:2.15,sun:3.8},ultra:{ratio:1.7,shadow:true,hemi:2.45,sun:4.5}};
  const q=settings[level]||settings.medium;renderer.setPixelRatio(Math.min(devicePixelRatio,q.ratio));renderer.shadowMap.enabled=q.shadow;hemi.intensity=q.hemi;sun.intensity=q.sun;sun.shadow.mapSize.set(level==='ultra'?2048:level==='high'?1536:1024,level==='ultra'?2048:level==='high'?1536:1024);sun.shadow.needsUpdate=true;
 }
 if(qualityControl){qualityControl.value=matchMedia('(pointer:coarse)').matches?'medium':'high';setGraphicsQuality(qualityControl.value);qualityControl.addEventListener('change',()=>setGraphicsQuality(qualityControl.value))}
