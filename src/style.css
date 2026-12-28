@@ -115,3 +115,14 @@ button,select{font:inherit}
 #hud.aiming #crosshair span{height:8px;left:3px;opacity:.7}
 #hud.aiming #crosshair i{width:8px;top:3px;opacity:.7}
 #aim[aria-pressed="true"]{background:linear-gradient(145deg,#d9b66f,#73532a);color:#fff;border-color:#ffe7ae;box-shadow:0 0 0 4px #d4b16f35,0 0 20px #d4b16f99}
+
+/* Tactical weapon selector */
+#weapon-panel{position:fixed;z-index:24;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:7px 10px;background:rgba(7,12,16,.72);border:1px solid #d4b16f66;backdrop-filter:blur(8px);color:#e8dfcd;pointer-events:auto}
+#weapon-name{font:800 9px monospace;letter-spacing:1.2px;white-space:nowrap;color:#d9bd83}
+.weapon-options{display:flex;gap:5px}
+.weapon-options button{min-width:42px;height:36px;border:1px solid #697477;background:#182127;color:#d8dedb;font:800 11px monospace;touch-action:manipulation}
+.weapon-options button small{display:block;font-size:7px;color:#aab3b2}
+.weapon-options button.selected{border-color:#f0d39a;background:linear-gradient(145deg,#94703d,#49351e);box-shadow:0 0 12px #d4b16f55;color:white}
+@media(pointer:coarse){#weapon-panel{bottom:calc(145px + env(safe-area-inset-bottom));left:50%;padding:5px 7px;gap:6px}#weapon-options button{min-width:38px}}
+@media(max-width:700px){#weapon-name{display:none}#weapon-panel{bottom:calc(148px + env(safe-area-inset-bottom))}}
+@media(max-height:430px) and (pointer:coarse){#weapon-panel{bottom:calc(112px + env(safe-area-inset-bottom))}}
