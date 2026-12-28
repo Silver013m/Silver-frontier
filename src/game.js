@@ -467,11 +467,23 @@ function makeSidewalkTexture(){
 }
 const sidewalkTexture=makeSidewalkTexture();
 const sidewalkBump=sidewalkTexture.clone();sidewalkBump.colorSpace=THREE.NoColorSpace;sidewalkBump.needsUpdate=true;
-// Continuous raised curbs and broken concrete sidewalks frame the carriageway.
-const curbMat=mat(0x777a75,.96),sidewalkMat=mat(0x85867f,.99,0,{map:sidewalkTexture,bumpMap:sidewalkBump,bumpScale:.045});
+// Curb concrete carries its own stains, aggregate and shallow surface relief.
+const curbTexture=makeSurfaceTexture('#686e69','rgba(190,184,164,ALPHA)',7000);
+curbTexture.repeat.set(1,20);
+const curbBump=curbTexture.clone();curbBump.colorSpace=THREE.NoColorSpace;curbBump.needsUpdate=true;
+const curbMat=mat(0x898b83,.98,0,{map:curbTexture,bumpMap:curbBump,bumpScale:.035});
+const sidewalkMat=mat(0x85867f,.99,0,{map:sidewalkTexture,bumpMap:sidewalkBump,bumpScale:.045});
 for(const side of [-1,1]){
  const curb=new THREE.Mesh(new THREE.BoxGeometry(.34,.24,220),curbMat);
  curb.position.set(side*6.62,.105,-28);curb.castShadow=true;curb.receiveShadow=true;scene.add(curb);
+ // Scattered curb chips and exposed pale concrete break the long, perfect edge.
+ for(let chipIndex=0;chipIndex<18;chipIndex++){
+  const z=-132+Math.random()*208;
+  const chip=new THREE.Mesh(new THREE.BoxGeometry(.08+Math.random()*.2,.035+Math.random()*.07,.12+Math.random()*.42),mat(chipIndex%3===0?0xaaa99e:0x555c57,.99));
+  chip.position.set(side*(6.43+Math.random()*.12),.205+Math.random()*.035,z);
+  chip.rotation.y=(Math.random()-.5)*.28;chip.rotation.z=(Math.random()-.5)*.18;
+  chip.castShadow=true;scene.add(chip);
+ }
  const walk=new THREE.Mesh(new THREE.PlaneGeometry(2.8,220),sidewalkMat);
  walk.rotation.x=-Math.PI/2;walk.position.set(side*8.18,.018,-28);walk.receiveShadow=true;scene.add(walk);
  // Slab joints vary slightly in spacing and alignment so the pavement is not tiled mechanically.
@@ -520,6 +532,15 @@ for(let i=0;i<9;i++){
  shape.quadraticCurveTo(-rx*.9,rz*.8,-rx*.72,-rz*.35);
  const puddle=new THREE.Mesh(new THREE.ShapeGeometry(shape,10),puddleMat);
  puddle.rotation.x=-Math.PI/2;puddle.position.set(px,.022,pz);scene.add(puddle);
+ // Broken, low-intensity sky glints give the water a directional sheen without mirror-like glare.
+ if(Math.random()>.22){
+  const glintShape=new THREE.Shape();
+  const gx=(Math.random()-.5)*rx*.65,gy=(Math.random()-.5)*rz*.55,gw=rx*(.22+Math.random()*.24);
+  glintShape.moveTo(gx-gw,gy-.035);glintShape.quadraticCurveTo(gx,gy-.075,gx+gw,gy-.018);
+  glintShape.quadraticCurveTo(gx+gw*.35,gy+.035,gx-gw,gy+.035);glintShape.closePath();
+  const glint=new THREE.Mesh(new THREE.ShapeGeometry(glintShape,8),new THREE.MeshBasicMaterial({color:0xc2c9c4,transparent:true,opacity:.105,depthWrite:false}));
+  glint.rotation.x=-Math.PI/2;glint.position.set(px,.026,pz);glint.rotation.z=(Math.random()-.5)*.16;scene.add(glint);
+ }
 }
 for(let z=-130;z<80;z+=12){
  const mark=new THREE.Mesh(new THREE.PlaneGeometry(.12,2.1),mat(0x77766b,.98));
