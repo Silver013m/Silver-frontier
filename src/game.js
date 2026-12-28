@@ -1014,40 +1014,64 @@ weaponModels.push(...alternateModels.map(x=>x.group));
 
 const weaponFlashes=[muzzleFlash,...alternateModels.map(x=>x.flash)];
 
-// Real game-ready GLB weapon assets by vinish.dev (CC BY 4.0).
-// The source models are loaded at runtime; authored weapon meshes remain as fallbacks.
+// Verified game-ready GLB assets by vinish.dev (CC BY 4.0).
+// Keep the authored weapon visible until a valid GLB has actually loaded.
 const weaponAssetSources=[
- {url:'https://models.vinish.dev/weapons/assault-rifle.glb',length:1.04},
- {url:'https://models.vinish.dev/weapons/submachine-gun.glb',length:.88},
- {url:'https://models.vinish.dev/weapons/sniper-rifle.glb',length:1.30},
- {url:'https://models.vinish.dev/weapons/pump-shotgun.glb',length:1.00}
+ {url:'https://models.vinish.dev/weapons/assault-rifle.glb',length:1.38},
+ {url:'https://models.vinish.dev/weapons/submachine-gun.glb',length:1.25},
+ {url:'https://models.vinish.dev/weapons/sniper-rifle.glb',length:1.55},
+ {url:'https://models.vinish.dev/weapons/pump-shotgun.glb',length:1.42}
 ];
+const weaponAssetState=weaponProfiles.map(()=>({status:'loading',error:''}));
+function showWeaponAssetState(index){
+ const p=weaponProfiles[index],s=weaponAssetState[index];
+ const label=s.status==='loaded'?'3D MODEL':s.status==='failed'?'BUILT-IN MODEL':'LOADING MODEL';
+ const name=document.querySelector('#weapon-name');
+ if(name&&index===activeWeapon)name.textContent=p.name+' · '+label;
+}
 function loadWeaponAsset(index,asset){
- if(!modelLoader)return;
+ if(!modelLoader){
+  weaponAssetState[index]={status:'failed',error:'GLTFLoader unavailable'};
+  showWeaponAssetState(index);return;
+ }
+ let settled=false;
+ const fail=(error)=>{
+  if(settled)return;settled=true;
+  weaponAssetState[index]={status:'failed',error:String(error?.message||error||'GLB load failed')};
+  showWeaponAssetState(index);
+  console.error('Weapon GLB load failed; keeping built-in model:',asset.url,error);
+ };
+ const timeout=setTimeout(()=>fail(new Error('Model download timed out')),15000);
  modelLoader.load(asset.url,gltf=>{
-  const fallback=weaponModels[index];
-  const holder=new THREE.Group();
-  const model=gltf.scene;
-  // Source weapons face +Z; the player camera looks down -Z.
+  if(settled)return;
+  const model=gltf?.scene;
+  let meshCount=0;
+  model?.traverse(o=>{if(o.isMesh)meshCount++});
+  if(!model||!meshCount){clearTimeout(timeout);fail(new Error('GLB contains no visible mesh'));return;}
+  // The source models face +Z; turn the muzzle toward the game world (-Z).
   model.rotation.y=Math.PI;
+  model.updateMatrixWorld(true);
   const rawBounds=new THREE.Box3().setFromObject(model);
   const rawSize=rawBounds.getSize(new THREE.Vector3());
   const sourceLength=Math.max(rawSize.x,rawSize.y,rawSize.z);
-  const scale=asset.length/Math.max(sourceLength,.001);
-  model.scale.setScalar(scale);
+  if(!Number.isFinite(sourceLength)||sourceLength<.001){clearTimeout(timeout);fail(new Error('Invalid model dimensions'));return;}
+  model.scale.setScalar(asset.length/sourceLength);
   model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model);
   const center=bounds.getCenter(new THREE.Vector3());
-  model.position.set(.32-center.x,-.29-center.y,-.92-center.z);
+  model.position.add(new THREE.Vector3(.32,-.31,-1.02).sub(center));
   model.traverse(o=>{
    if(!o.isMesh)return;
    o.castShadow=true;o.receiveShadow=true;
-   if(Array.isArray(o.material))o.material.forEach(m=>{if(m)m.needsUpdate=true});
-   else if(o.material)o.material.needsUpdate=true;
+   if(o.material){
+    const materials=Array.isArray(o.material)?o.material:[o.material];
+    materials.forEach(m=>{m.side=THREE.FrontSide;m.needsUpdate=true});
+   }
   });
+  const holder=new THREE.Group();
   holder.add(model);
   const flash=new THREE.Group();
-  flash.position.set(.32,-.22,-.92-asset.length*.53);
+  flash.position.set(.32,-.22,-1.02-asset.length*.53);
   flash.visible=false;
   const flare=new THREE.Mesh(
    new THREE.SphereGeometry(.065,8,6),
@@ -1056,19 +1080,19 @@ function loadWeaponAsset(index,asset){
   flare.scale.set(.8,.8,2.4);flash.add(flare);holder.add(flash);
   gun.add(holder);
   holder.visible=index===activeWeapon;
-  fallback.visible=false;
+  weaponModels[index].visible=false;
   weaponModels[index]=holder;
   weaponFlashes[index]=flash;
-  console.info('Loaded licensed weapon model:',weaponProfiles[index].name,asset.url);
- },undefined,error=>{
-  console.warn('Weapon GLB unavailable; detailed fallback retained:',asset.url,error);
- });
+  weaponAssetState[index]={status:'loaded',error:''};
+  settled=true;clearTimeout(timeout);showWeaponAssetState(index);
+  console.info('Verified weapon GLB loaded:',weaponProfiles[index].name,asset.url,'meshes:',meshCount);
+ },undefined,error=>{clearTimeout(timeout);fail(error)});
 }
 weaponAssetSources.forEach((asset,index)=>loadWeaponAsset(index,asset));
 
 function updateWeaponHud(){
  const p=weaponProfiles[activeWeapon];
- document.querySelector('#weapon-name').textContent=p.name;
+ document.querySelector('#weapon-name').textContent=p.name+(weaponAssetState[activeWeapon]?.status==='loaded'?' · 3D MODEL':weaponAssetState[activeWeapon]?.status==='failed'?' · BUILT-IN MODEL':' · LOADING MODEL');
  document.querySelector('#ammo').textContent=ammo+' / '+p.capacity;
  document.querySelectorAll('[data-weapon]').forEach((b)=>{const on=Number(b.dataset.weapon)===activeWeapon;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});
 }

@@ -21,3 +21,6 @@ This is an early playable foundation, not a finished AAA game. Geometry, enemy b
 
 ## Weapon asset credits
 - Assault Rifle, Submachine Gun, Sniper Rifle and Pump Shotgun models by vinish.dev: https://vinish.dev/free-3d-models/weapons/ — Creative Commons Attribution 4.0 (CC BY 4.0). Models load as GLB assets at runtime; if the source is unavailable, the built-in weapon models remain as fallbacks.
+
+## Weapon asset credits
+- Assault Rifle, Submachine Gun, Sniper Rifle and Pump Shotgun models by vinish.dev (https://vinish.dev/free-3d-models/weapons/), CC BY 4.0. Runtime loading retains the built-in weapon until a valid GLB mesh has loaded.
