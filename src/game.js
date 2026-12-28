@@ -269,6 +269,40 @@ function createBuilding(x,z,w,h,d){
   const pane=new THREE.Mesh(new THREE.BoxGeometry(.07,.72,.6),Math.random()>.35?glass:trim);pane.position.set(side*(w/2+.11),y,zz);base.add(pane);
   const sill=new THREE.Mesh(new THREE.BoxGeometry(.28,.12,.92),concrete);sill.position.set(side*(w/2+.13),y-.5,zz);base.add(sill);
  }
+ // Localized blast spalling exposes masonry beneath the outer concrete skin.
+ // Each damaged area is an irregular layered patch, not a flat decal.
+ const spallCount=3+Math.floor(Math.random()*4);
+ for(let spall=0;spall<spallCount;spall++){
+  const sx=(Math.random()-.5)*w*.78;
+  const sy=1.15+Math.random()*Math.max(.5,h-2.1);
+  const sw=.48+Math.random()*.78,sh=.34+Math.random()*.62;
+  const outline=new THREE.Shape();
+  const points=7;
+  for(let p=0;p<points;p++){
+   const a=p/points*Math.PI*2,rx=sw*(.72+Math.random()*.38),ry=sh*(.72+Math.random()*.38);
+   const px=Math.cos(a)*rx,py=Math.sin(a)*ry;
+   if(p===0)outline.moveTo(px,py);else outline.lineTo(px,py);
+  }
+  outline.closePath();
+  const substrate=new THREE.Mesh(new THREE.ShapeGeometry(outline),dark);
+  substrate.position.set(sx,sy,frontZ+.145);substrate.castShadow=true;base.add(substrate);
+  // Broken brick courses sit slightly proud of the dark cavity.
+  const courses=2+Math.floor(Math.random()*3);
+  for(let course=0;course<courses;course++){
+   const bw=sw*(.42+Math.random()*.38),bh=.075+Math.random()*.055;
+   const brick=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,.055),course%3===0?rust:concrete);
+   brick.position.set(sx+(Math.random()-.5)*sw*.55,sy+(Math.random()-.5)*sh*.72,frontZ+.19+course*.004);
+   brick.rotation.z=(Math.random()-.5)*.12;brick.castShadow=true;base.add(brick);
+  }
+  // One or two bent reinforcement bars remain visible in larger breaches.
+  if(sw>.9&&Math.random()>.35){
+   for(let bar=0;bar<1+(Math.random()>.55?1:0);bar++){
+    const rebar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.48+Math.random()*.38,7),trim);
+    rebar.position.set(sx+(Math.random()-.5)*sw*.7,sy+(Math.random()-.5)*sh*.55,frontZ+.235);
+    rebar.rotation.z=(Math.random()-.5)*.9;rebar.castShadow=true;base.add(rebar);
+   }
+  }
+ }
  // Vertical structural ribs, damaged plaster bands and exposed rebar.
  for(let k=0;k<=Math.floor(w/3);k++){
   const px=-w/2+k*3;
