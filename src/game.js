@@ -51,93 +51,44 @@ function makeCinematicSkyTexture(){
  const canvas=document.createElement('canvas');canvas.width=4096;canvas.height=2048;
  const ctx=canvas.getContext('2d');ctx.scale(2,2);
  const sky=ctx.createLinearGradient(0,0,0,1024);
- sky.addColorStop(0,'#303e4d');sky.addColorStop(.28,'#586873');sky.addColorStop(.58,'#879394');sky.addColorStop(.82,'#b3afa2');sky.addColorStop(1,'#c7b9a2');
+ sky.addColorStop(0,'#354554');sky.addColorStop(.38,'#667780');sky.addColorStop(.72,'#a2a49d');sky.addColorStop(1,'#c4b8a5');
  ctx.fillStyle=sky;ctx.fillRect(0,0,2048,1024);
- // Warm, diffused sunlight breaking through the cloud deck.
- const sunGlow=ctx.createRadialGradient(1510,480,12,1510,480,520);
- sunGlow.addColorStop(0,'rgba(255,226,181,.68)');sunGlow.addColorStop(.22,'rgba(245,207,158,.25)');sunGlow.addColorStop(1,'rgba(245,207,158,0)');
- ctx.fillStyle=sunGlow;ctx.fillRect(950,0,1098,1000);
- // Strong, clearly visible layered storm-cloud banks with dark undersides and sunlit edges.
- // Large overlapping cloud towers establish recognizable volume even on phone displays.
- for(let bank=0;bank<7;bank++){
-  const y=155+bank*105;
-  const drift=(bank%2)*180;
-  for(let tower=0;tower<18;tower++){
-   const x=tower*132-110+drift+(Math.random()-.5)*70;
-   const cy=y+(Math.random()-.5)*70;
-   const width=85+Math.random()*105;
-   const height=34+Math.random()*54;
-   const darkTone=25+Math.floor(Math.random()*28);
-   const shade=ctx.createRadialGradient(x,cy-height*.15,4,x,cy,width*1.12);
-   shade.addColorStop(0,'rgba('+(darkTone+42)+','+(darkTone+48)+','+(darkTone+54)+',.48)');
-   shade.addColorStop(.42,'rgba('+(darkTone+18)+','+(darkTone+25)+','+(darkTone+31)+',.43)');
-   shade.addColorStop(.78,'rgba('+darkTone+','+(darkTone+7)+','+(darkTone+13)+',.28)');
-   shade.addColorStop(1,'rgba('+darkTone+','+(darkTone+7)+','+(darkTone+13)+',0)');
-   ctx.fillStyle=shade;ctx.beginPath();ctx.ellipse(x,cy,width,height,(Math.random()-.5)*.12,0,Math.PI*2);ctx.fill();
-   // Puffy upper lobes create a broken, turbulent cloud silhouette.
-   for(let puff=0;puff<5;puff++){
-    const px=x+(Math.random()-.5)*width*1.35;
-    const py=cy-height*.42-Math.random()*height*.35;
-    const pr=18+Math.random()*39;
-    const puffGrad=ctx.createRadialGradient(px-pr*.2,py-pr*.3,2,px,py,pr);
-    puffGrad.addColorStop(0,'rgba(151,164,168,.36)');
-    puffGrad.addColorStop(.5,'rgba(91,108,116,.32)');
-    puffGrad.addColorStop(1,'rgba(45,57,65,0)');
-    ctx.fillStyle=puffGrad;ctx.beginPath();ctx.arc(px,py,pr,0,Math.PI*2);ctx.fill();
-   }
-  }
+ // Broad, calm storm-cloud layers: no thin streaks or noisy repeated marks.
+ const glow=ctx.createRadialGradient(1510,520,20,1510,520,560);
+ glow.addColorStop(0,'rgba(255,224,184,.48)');glow.addColorStop(.35,'rgba(246,207,161,.18)');glow.addColorStop(1,'rgba(246,207,161,0)');
+ ctx.fillStyle=glow;ctx.fillRect(900,0,1148,1024);
+ function cloudBand(y,rx,ry,alpha,shade){
+  const g=ctx.createLinearGradient(0,y-ry,0,y+ry*1.5);
+  g.addColorStop(0,'rgba(177,190,192,'+(alpha*.62)+')');
+  g.addColorStop(.38,'rgba('+shade+','+(alpha*.8)+')');
+  g.addColorStop(1,'rgba(35,47,55,'+(alpha*.82)+')');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(1024,y,rx,ry,0,0,Math.PI*2);ctx.fill();
  }
- // Deep horizontal cloud shelf and brighter silver edges catching the low sun.
- const shelf=ctx.createLinearGradient(0,350,0,760);
- shelf.addColorStop(0,'rgba(25,34,42,0)');
- shelf.addColorStop(.45,'rgba(28,38,46,.42)');
- shelf.addColorStop(1,'rgba(35,45,51,.08)');
- ctx.fillStyle=shelf;ctx.fillRect(0,330,2048,450);
- for(let i=0;i<260;i++){
-  const x=Math.random()*2200-80,y=245+Math.random()*430,w=45+Math.random()*230;
-  const g=ctx.createLinearGradient(x-w,y,x+w,y);
-  g.addColorStop(0,'rgba(220,226,225,0)');
-  g.addColorStop(.42,'rgba(224,231,228,'+(.07+Math.random()*.13)+')');
-  g.addColorStop(1,'rgba(220,226,225,0)');
-  ctx.strokeStyle=g;ctx.lineWidth=3+Math.random()*12;
-  ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x,y-8-Math.random()*20,x+w,y+Math.random()*10);ctx.stroke();
+ // Three large overlapping cloud masses create a readable, uncluttered silhouette.
+ cloudBand(310,1180,150,.30,'103,119,127');
+ cloudBand(485,1320,185,.42,'91,108,117');
+ cloudBand(635,1450,155,.34,'76,91,100');
+ // Soft rounded tops, deliberately sparse and merged into the main cloud banks.
+ for(let i=0;i<17;i++){
+  const x=70+i*119+(i%3)*17;
+  const y=390+Math.sin(i*.72)*43;
+  const r=78+(i%4)*19;
+  const puff=ctx.createRadialGradient(x-r*.22,y-r*.38,5,x,y,r*1.25);
+  puff.addColorStop(0,'rgba(190,201,200,.42)');
+  puff.addColorStop(.48,'rgba(128,145,150,.27)');
+  puff.addColorStop(1,'rgba(69,83,91,0)');
+  ctx.fillStyle=puff;ctx.beginPath();ctx.ellipse(x,y,r*1.45,r*.72,0,0,Math.PI*2);ctx.fill();
  }
- // Atmospheric dust haze near the skyline.
- const haze=ctx.createLinearGradient(0,680,0,1024);
- haze.addColorStop(0,'rgba(202,185,158,0)');haze.addColorStop(1,'rgba(205,187,158,.42)');
- ctx.fillStyle=haze;ctx.fillRect(0,650,2048,374);
+ // A gentle atmospheric veil keeps the horizon clear.
+ const haze=ctx.createLinearGradient(0,690,0,1024);
+ haze.addColorStop(0,'rgba(202,190,171,0)');haze.addColorStop(1,'rgba(205,190,169,.36)');
+ ctx.fillStyle=haze;ctx.fillRect(0,680,2048,344);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.mapping=THREE.UVMapping;texture.anisotropy=1;return texture;
 }
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(420,48,32),new THREE.MeshBasicMaterial({map:makeCinematicSkyTexture(),side:THREE.BackSide,depthWrite:false,fog:false}));
 
 skyDome.renderOrder=-1000;scene.add(skyDome);
 // Large unmistakable 3D storm-cloud formations built from lit-volume puffs.
-const cloudLayer=new THREE.Group();scene.add(cloudLayer);
-const cloudPuffGeometry=new THREE.SphereGeometry(1,12,8);
-const cloudTopMaterial=new THREE.MeshBasicMaterial({color:0xb8c5c9,fog:false});
-const cloudMidMaterial=new THREE.MeshBasicMaterial({color:0x87979e,fog:false});
-const cloudUnderMaterial=new THREE.MeshBasicMaterial({color:0x53636d,fog:false});
-for(let bank=0;bank<16;bank++){
- const angle=(bank/16)*Math.PI*2;
- const radius=72+(bank%4)*13;
- const cluster=new THREE.Group();
- cluster.position.set(Math.sin(angle)*radius,23+(bank%3)*3,Math.cos(angle)*radius);
- cluster.rotation.y=-angle;
- cloudLayer.add(cluster);
- const puffs=8+(bank%4);
- for(let p=0;p<puffs;p++){
-  const puff=new THREE.Mesh(cloudPuffGeometry,p%3===0?cloudTopMaterial:cloudMidMaterial);
-  puff.position.set((p-(puffs-1)/2)*3.9,Math.sin(p*1.7)*2.1,Math.cos(p*2.1)*3.2);
-  puff.scale.set(6.5+(p%4)*2.1,3.8+(p%3)*1.25,5.5+(p%3)*1.6);
-  puff.renderOrder=1;cluster.add(puff);
- }
- for(let p=0;p<4;p++){
-  const underside=new THREE.Mesh(cloudPuffGeometry,cloudUnderMaterial);
-  underside.position.set((p-1.5)*7.2,-3.0,1.8);
-  underside.scale.set(8.5,3.0,6.2);
-  underside.renderOrder=1;cluster.add(underside);
- }
-}
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,450);camera.position.set(0,1.7,12);
 const renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<2,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
@@ -517,4 +468,4 @@ if(qualityControl){qualityControl.value=matchMedia('(pointer:coarse)').matches?'
 renderer.domElement.addEventListener('click',()=>{if(matchMedia('(pointer:fine)').matches&&!locked)renderer.domElement.requestPointerLock();else if(locked)fire()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0022,-1.3,1.3)}});
 const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let sid=null,lid=null,lx=0,ly=0;stick.addEventListener('pointerdown',e=>{sid=e.pointerId;stick.setPointerCapture(sid)});stick.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.hypot(dx,dy),k=Math.min(1,d/42);move.x=dx/(d||1)*k;move.z=dy/(d||1)*k;knob.style.transform='translate('+move.x*34+'px,'+move.z*34+'px)'});function reset(){sid=null;move.x=move.z=0;knob.style.transform=''}stick.addEventListener('pointerup',reset);stick.addEventListener('pointercancel',reset);
 const pad=document.querySelector('#lookpad');pad.addEventListener('pointerdown',e=>{lid=e.pointerId;lx=e.clientX;ly=e.clientY;pad.setPointerCapture(lid)});pad.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;yaw-=(e.clientX-lx)*.004;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-ly)*.004,-1.3,1.3);lx=e.clientX;ly=e.clientY});pad.addEventListener('pointerup',()=>lid=null);document.querySelector('#fire').addEventListener('pointerdown',e=>{e.preventDefault();fire()});document.querySelector('#reload').addEventListener('click',reload);
-let last=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.04);last=now;skyDome.position.copy(camera.position);cloudLayer.position.set(camera.position.x,0,camera.position.z);const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-move.z,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x;camera.position.x+=Math.sin(yaw)*f*dt*7+Math.cos(yaw)*r*dt*7;camera.position.z+=Math.cos(yaw)*f*dt*7-Math.sin(yaw)*r*dt*7;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-115,115);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-115,115);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;enemies.forEach(e=>{if(e.hp<=0)return;const dx=camera.position.x-e.g.position.x,dz=camera.position.z-e.g.position.z,d=Math.hypot(dx,dz);e.g.lookAt(camera.position.x,0,camera.position.z);if(d>4){e.g.position.x+=dx/d*dt*.8;e.g.position.z+=dz/d*dt*.8}else{e.attack-=dt;if(e.attack<=0){damage();e.attack=1.8}}});renderer.render(scene,camera)}requestAnimationFrame(loop);setTimeout(()=>{document.querySelector('#loading').style.display='none';document.querySelector('#hud').style.display='block'},800);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(qualityControl)setGraphicsQuality(qualityControl.value)});
+let last=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.04);last=now;skyDome.position.copy(camera.position);const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-move.z,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x;camera.position.x+=Math.sin(yaw)*f*dt*7+Math.cos(yaw)*r*dt*7;camera.position.z+=Math.cos(yaw)*f*dt*7-Math.sin(yaw)*r*dt*7;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-115,115);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-115,115);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;enemies.forEach(e=>{if(e.hp<=0)return;const dx=camera.position.x-e.g.position.x,dz=camera.position.z-e.g.position.z,d=Math.hypot(dx,dz);e.g.lookAt(camera.position.x,0,camera.position.z);if(d>4){e.g.position.x+=dx/d*dt*.8;e.g.position.z+=dz/d*dt*.8}else{e.attack-=dt;if(e.attack<=0){damage();e.attack=1.8}}});renderer.render(scene,camera)}requestAnimationFrame(loop);setTimeout(()=>{document.querySelector('#loading').style.display='none';document.querySelector('#hud').style.display='block'},800);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(qualityControl)setGraphicsQuality(qualityControl.value)});
