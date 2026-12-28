@@ -134,6 +134,19 @@ function makeFacadeTexture(){
   g.addColorStop(.58,'rgba(43,47,43,.055)');g.addColorStop(1,'rgba(43,47,43,0)');
   ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
  }
+ // Ground-level dampness and accumulated soot soften the lower facade.
+ const baseDamp=ctx.createLinearGradient(0,690,0,1024);
+ baseDamp.addColorStop(0,'rgba(39,44,42,0)');
+ baseDamp.addColorStop(.58,'rgba(39,44,42,.075)');
+ baseDamp.addColorStop(1,'rgba(30,35,34,.19)');
+ ctx.fillStyle=baseDamp;ctx.fillRect(0,680,1024,344);
+ // Subtle vertical weathering beneath ledges and window-like runoff points.
+ for(let i=0;i<22;i++){
+  const x=Math.random()*1024,y=80+Math.random()*420,w=2+Math.random()*9,h=100+Math.random()*390;
+  const g=ctx.createLinearGradient(x,y,x+w,y+h);
+  g.addColorStop(0,'rgba(34,39,37,.12)');g.addColorStop(.35,'rgba(34,39,37,.065)');g.addColorStop(1,'rgba(34,39,37,0)');
+  ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+ }
  // Sparse chipped plaster reveals darker substrate at corners and edges.
  for(let i=0;i<18;i++){
   const x=Math.random()*1024,y=Math.random()*1024,w=18+Math.random()*70,h=12+Math.random()*48;
@@ -385,6 +398,23 @@ function makeRoadSurfaceTexture(){
   const g=ctx.createRadialGradient(x,y,5,x,y,35+Math.random()*55);
   g.addColorStop(0,'rgba(12,15,16,.20)');g.addColorStop(1,'rgba(12,15,16,0)');
   ctx.fillStyle=g;ctx.fillRect(x-90,y-90,180,180);
+ }
+ // Broad, soft tire-polish tracks where vehicles repeatedly pass.
+ for(const x of [342,682]){
+  const track=ctx.createLinearGradient(x-82,0,x+82,0);
+  track.addColorStop(0,'rgba(12,15,16,0)');
+  track.addColorStop(.28,'rgba(12,15,16,.12)');
+  track.addColorStop(.5,'rgba(17,19,19,.17)');
+  track.addColorStop(.72,'rgba(12,15,16,.11)');
+  track.addColorStop(1,'rgba(12,15,16,0)');
+  ctx.fillStyle=track;ctx.fillRect(x-82,0,164,1024);
+ }
+ // Uneven, faded aggregate exposed through the worn center of the carriageway.
+ for(let i=0;i<30;i++){
+  const x=210+Math.random()*604,y=Math.random()*1024,rx=18+Math.random()*72,ry=12+Math.random()*55;
+  const g=ctx.createRadialGradient(x,y,2,x,y,Math.max(rx,ry));
+  g.addColorStop(0,'rgba(155,151,137,.09)');g.addColorStop(1,'rgba(155,151,137,0)');
+  ctx.fillStyle=g;ctx.fillRect(x-rx,y-ry,rx*2,ry*2);
  }
  // A few fine branching cracks, not repeated scribbles.
  for(let i=0;i<10;i++){
