@@ -288,10 +288,34 @@ const authoredCityBuildings=cityBlockSpecs.map((spec,index)=>{
  }
  return building;
 });
-// Road, lane markings and street furniture.
-const roadMat=mat(0x343838,1),lineMat=mat(0xc0b89b,.9);
-const road=new THREE.Mesh(new THREE.PlaneGeometry(13,220),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,.005,-28);scene.add(road);
-for(let z=-130;z<80;z+=9){const mark=new THREE.Mesh(new THREE.PlaneGeometry(.18,4),lineMat);mark.rotation.x=-Math.PI/2;mark.position.set(0,.018,z);scene.add(mark)}
+// High-detail asphalt road with worn aggregate, repaired patches and wet reflective areas.
+function makeRoadSurfaceTexture(){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1024;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#292f30';ctx.fillRect(0,0,1024,1024);
+ for(let i=0;i<52000;i++){const v=35+Math.random()*55;ctx.fillStyle='rgba('+v+','+(v+3)+','+(v+4)+','+(.06+Math.random()*.2)+')';const s=.35+Math.random()*2.2;ctx.fillRect(Math.random()*1024,Math.random()*1024,s,s)}
+ for(let i=0;i<34;i++){const x=Math.random()*1024,y=Math.random()*1024;ctx.fillStyle='rgba(12,15,16,.22)';ctx.beginPath();ctx.ellipse(x,y,18+Math.random()*55,8+Math.random()*24,Math.random()*Math.PI,0,Math.PI*2);ctx.fill()}
+ for(let i=0;i<26;i++){let x=Math.random()*1024,y=Math.random()*1024;ctx.strokeStyle='rgba(12,14,14,.62)';ctx.lineWidth=1+Math.random()*2;ctx.beginPath();ctx.moveTo(x,y);for(let n=0;n<4;n++){x+=(Math.random()-.5)*35;y+=Math.random()*24;ctx.lineTo(x,y)}ctx.stroke()}
+ const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(2,18);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return texture;
+}
+const roadTexture=makeRoadSurfaceTexture();
+const roadMat=new THREE.MeshStandardMaterial({color:0xb0b4b1,map:roadTexture,roughness:.82,metalness:.04});
+const lineMat=mat(0xaaa58e,.94);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(13,220,1,1),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,.005,-28);road.receiveShadow=true;scene.add(road);
+// Old repairs and broken asphalt shoulders blend the road into the war-damaged street.
+for(let i=0;i<18;i++){
+ const patch=new THREE.Mesh(new THREE.PlaneGeometry(1.1+Math.random()*3.2,1.4+Math.random()*5),mat(i%2?0x303536:0x414442,.96));
+ patch.rotation.x=-Math.PI/2;patch.rotation.z=(Math.random()-.5)*.12;patch.position.set((Math.random()-.5)*11,.012,-132+Math.random()*208);scene.add(patch);
+}
+// Rainwater puddles: dark, smooth surfaces catch the sun as broad wet-road highlights.
+const puddleMat=new THREE.MeshPhysicalMaterial({color:0x687a80,roughness:.16,metalness:.22,clearcoat:.9,clearcoatRoughness:.08,transparent:true,opacity:.76});
+const glintMat=new THREE.MeshBasicMaterial({color:0xc2d0d0,transparent:true,opacity:.16,depthWrite:false});
+for(let i=0;i<16;i++){
+ const px=(Math.random()-.5)*10.4,pz=-132+Math.random()*208,rx=.35+Math.random()*1.35,rz=.7+Math.random()*3.2;
+ const shape=new THREE.Shape();shape.moveTo(-rx*.72,-rz*.35);shape.quadraticCurveTo(-rx,-rz*.9,-rx*.2,-rz);shape.quadraticCurveTo(rx*.85,-rz*.95,rx,-rz*.15);shape.quadraticCurveTo(rx*.95,rz*.72,rx*.12,rz);shape.quadraticCurveTo(-rx*.9,rz*.8,-rx*.72,-rz*.35);
+ const puddle=new THREE.Mesh(new THREE.ShapeGeometry(shape,10),puddleMat);puddle.rotation.x=-Math.PI/2;puddle.position.set(px,.022,pz);scene.add(puddle);
+ if(i%2===0){const glint=new THREE.Mesh(new THREE.PlaneGeometry(rx*.9,.055+Math.random()*.08),glintMat);glint.rotation.x=-Math.PI/2;glint.rotation.z=(Math.random()-.5)*.18;glint.position.set(px+(Math.random()-.5)*.25,.027,pz+(Math.random()-.5)*rz*.35);scene.add(glint)}
+}
+for(let z=-130;z<80;z+=9){const mark=new THREE.Mesh(new THREE.PlaneGeometry(.16,3.2),lineMat);mark.rotation.x=-Math.PI/2;mark.position.set(0,.019,z);scene.add(mark)}
 for(let i=0;i<20;i++){const x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;if(Math.abs(x)<14&&Math.abs(z)<14)continue;const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.8,0),Math.random()>.5?trim:rust);rubble.position.set(x,.25,z);rubble.rotation.set(Math.random(),Math.random(),Math.random());rubble.scale.y=.5;rubble.castShadow=true;scene.add(rubble)}
 function makeVehicle(x,z,rotation=0){
  const v=new THREE.Group();v.position.set(x,0,z);v.rotation.y=rotation;scene.add(v);
