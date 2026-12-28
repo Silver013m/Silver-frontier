@@ -235,6 +235,18 @@ function createBuilding(x,z,w,h,d){
    const pane=new THREE.Mesh(new THREE.BoxGeometry(ww,wh,.045),Math.random()>.28?glass:dark);pane.position.set(wx,y,frontZ+.18);base.add(pane);
    if(Math.random()>.48){const mullion=new THREE.Mesh(new THREE.BoxGeometry(.045,wh,.035),rust);mullion.position.set(wx,y,frontZ+.21);base.add(mullion)}
    if(Math.random()>.64){const sill=new THREE.Mesh(new THREE.BoxGeometry(ww+.32,.13,.38),concrete);sill.position.set(wx,y-wh*.62,frontZ+.22);base.add(sill)}
+   // Individually weathered window reveals: side jambs, head lintel and a recessed shadow line.
+   const jambDepth=.19;
+   for(const edge of [-1,1]){
+    const jamb=new THREE.Mesh(new THREE.BoxGeometry(.075,wh+.12,jambDepth),concrete);
+    jamb.position.set(wx+edge*(ww/2+.055),y,frontZ+.19);base.add(jamb);
+   }
+   const headDrip=new THREE.Mesh(new THREE.BoxGeometry(ww+.2,.075,.24),rust);
+   headDrip.position.set(wx,y+wh/2+.075,frontZ+.2);headDrip.castShadow=true;base.add(headDrip);
+   if(Math.random()>.58){
+    const lowerReveal=new THREE.Mesh(new THREE.BoxGeometry(ww+.28,.08,.32),concrete);
+    lowerReveal.position.set(wx,y-wh/2-.07,frontZ+.23);lowerReveal.rotation.z=(Math.random()-.5)*.025;base.add(lowerReveal);
+   }
    if(Math.random()>.78){const shutter=new THREE.Mesh(new THREE.BoxGeometry(ww+.12,.1,.12),rust);shutter.position.set(wx,y+wh*.57,frontZ+.18);base.add(shutter)}
    if(Math.random()>.86){const broken=new THREE.Mesh(new THREE.BufferGeometry(),glass);const shard=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,.025),glass);shard.position.set(wx+.12,y-.1,frontZ+.23);shard.rotation.z=-.65;base.add(shard)}
   }
