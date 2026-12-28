@@ -269,6 +269,32 @@ function createBuilding(x,z,w,h,d){
   const pane=new THREE.Mesh(new THREE.BoxGeometry(.07,.72,.6),Math.random()>.35?glass:trim);pane.position.set(side*(w/2+.11),y,zz);base.add(pane);
   const sill=new THREE.Mesh(new THREE.BoxGeometry(.28,.12,.92),concrete);sill.position.set(side*(w/2+.13),y-.5,zz);base.add(sill);
  }
+ // Exposed floor-slab edges create believable horizontal structure between stories.
+ for(let level=1;level<floors;level++){
+  const slabY=1.05+level*2.35-.92;
+  if(slabY>h-.25)continue;
+  const gapW=.35+Math.random()*.8;
+  const leftW=(w-gapW)*(.38+Math.random()*.2),rightW=w-gapW-leftW;
+  const leftLip=new THREE.Mesh(new THREE.BoxGeometry(leftW,.14,.22),concrete);
+  leftLip.position.set(-w/2+leftW/2,slabY,frontZ+.13);leftLip.castShadow=true;leftLip.receiveShadow=true;base.add(leftLip);
+  const rightLip=new THREE.Mesh(new THREE.BoxGeometry(rightW,.14,.22),concrete);
+  rightLip.position.set(w/2-rightW/2,slabY-.025,frontZ+.13);rightLip.rotation.z=(Math.random()-.5)*.018;rightLip.castShadow=true;base.add(rightLip);
+  // A chipped fracture at the missing section exposes the dark slab core.
+  const fracture=new THREE.Mesh(new THREE.BoxGeometry(gapW+.12,.17,.24),dark);
+  fracture.position.set((leftW-rightW)/2,slabY-.015,frontZ+.145);fracture.rotation.z=(Math.random()-.5)*.035;base.add(fracture);
+  if(Math.random()>.3){
+   const bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.42+Math.random()*.28,7),rust);
+   bar.position.set((leftW-rightW)/2+(Math.random()-.5)*gapW*.55,slabY+.02,frontZ+.27);
+   bar.rotation.z=Math.PI/2+(Math.random()-.5)*.28;bar.castShadow=true;base.add(bar);
+  }
+  // Damp runoff streaks hang below selected slab edges.
+  if(Math.random()>.35){
+   const stainW=.045+Math.random()*.09,stainH=.32+Math.random()*.75;
+   const stain=new THREE.Mesh(new THREE.BoxGeometry(stainW,stainH,.018),dark);
+   stain.position.set((Math.random()-.5)*w*.82,slabY-stainH/2-.08,frontZ+.153);
+   stain.material=mat(0x555b55,.99);base.add(stain);
+  }
+ }
  // Localized blast spalling exposes masonry beneath the outer concrete skin.
  // Each damaged area is an irregular layered patch, not a flat decal.
  const spallCount=3+Math.floor(Math.random()*4);
