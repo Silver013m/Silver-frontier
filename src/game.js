@@ -146,6 +146,7 @@ function createBuilding(x,z,w,h,d){
  }
  if(Math.random()>.45){const dish=new THREE.Mesh(new THREE.CylinderGeometry(.35,.42,.08,16),trim);dish.position.set(w*.22,h+.9,-d*.15);dish.rotation.x=.45;base.add(dish)}
  if(Math.random()>.5){const hanging=new THREE.Mesh(new THREE.BoxGeometry(.08,1.2,.08),rust);hanging.position.set(-w*.28,h*.58,frontZ+.3);hanging.rotation.z=.25;base.add(hanging)}
+ return base;
 }
 const buildingFallbacks=[];
 for(let i=0;i<34;i++){const x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;if(Math.abs(x)<19&&Math.abs(z)<19)continue;const fallback=createBuilding(x,z,5+Math.random()*10,5+Math.random()*12,5+Math.random()*9);buildingFallbacks.push({fallback,x,z})}
