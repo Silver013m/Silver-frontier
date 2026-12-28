@@ -111,44 +111,33 @@ function makeCinematicSkyTexture(){
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(420,48,32),new THREE.MeshBasicMaterial({map:makeCinematicSkyTexture(),side:THREE.BackSide,depthWrite:false,fog:false}));
 
 skyDome.renderOrder=-1000;scene.add(skyDome);
-// Visible 3D storm-cloud banks: layered billboard cumulus clouds around the playable world.
-function makeVolumetricCloudTexture(){
- const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
- const ctx=canvas.getContext('2d');
- for(let i=0;i<34;i++){
-  const x=35+Math.random()*442,y=65+Math.random()*125,r=24+Math.random()*62;
-  const g=ctx.createRadialGradient(x-r*.18,y-r*.28,r*.04,x,y,r);
-  g.addColorStop(0,'rgba(239,244,244,.88)');
-  g.addColorStop(.28,'rgba(191,205,209,.78)');
-  g.addColorStop(.62,'rgba(105,124,134,.58)');
-  g.addColorStop(.86,'rgba(53,68,78,.28)');
-  g.addColorStop(1,'rgba(35,47,56,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
- }
- const shade=ctx.createLinearGradient(0,100,0,256);
- shade.addColorStop(0,'rgba(35,47,56,0)');
- shade.addColorStop(.58,'rgba(31,43,52,.24)');
- shade.addColorStop(1,'rgba(20,29,37,.62)');
- ctx.fillStyle=shade;ctx.fillRect(0,90,512,166);
- const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;return tex;
-}
+// Large unmistakable 3D storm-cloud formations built from lit-volume puffs.
 const cloudLayer=new THREE.Group();scene.add(cloudLayer);
-const cloudTexture=makeVolumetricCloudTexture();
-const cloudMaterials=[
- new THREE.SpriteMaterial({map:cloudTexture,color:0xd9e1e3,transparent:true,opacity:.88,depthWrite:false,fog:false}),
- new THREE.SpriteMaterial({map:cloudTexture,color:0x84939d,transparent:true,opacity:.76,depthWrite:false,fog:false})
-];
-for(let i=0;i<84;i++){
- const layer=i%2,angle=(i/42)*Math.PI*2+(Math.random()-.5)*.16;
- const radius=(layer?142:94)+Math.random()*24;
- const cloud=new THREE.Sprite(cloudMaterials[layer]);
- cloud.position.set(Math.cos(angle)*radius,39+Math.random()*30,Math.sin(angle)*radius);
- const width=(layer?48:38)+Math.random()*34;
- cloud.scale.set(width,width*(.34+Math.random()*.16),1);
- cloud.material=cloudMaterials[layer];
- cloudLayer.add(cloud);
+const cloudPuffGeometry=new THREE.SphereGeometry(1,12,8);
+const cloudTopMaterial=new THREE.MeshBasicMaterial({color:0xb8c5c9,fog:false});
+const cloudMidMaterial=new THREE.MeshBasicMaterial({color:0x87979e,fog:false});
+const cloudUnderMaterial=new THREE.MeshBasicMaterial({color:0x53636d,fog:false});
+for(let bank=0;bank<16;bank++){
+ const angle=(bank/16)*Math.PI*2;
+ const radius=72+(bank%4)*13;
+ const cluster=new THREE.Group();
+ cluster.position.set(Math.sin(angle)*radius,23+(bank%3)*3,Math.cos(angle)*radius);
+ cluster.rotation.y=-angle;
+ cloudLayer.add(cluster);
+ const puffs=8+(bank%4);
+ for(let p=0;p<puffs;p++){
+  const puff=new THREE.Mesh(cloudPuffGeometry,p%3===0?cloudTopMaterial:cloudMidMaterial);
+  puff.position.set((p-(puffs-1)/2)*3.9,Math.sin(p*1.7)*2.1,Math.cos(p*2.1)*3.2);
+  puff.scale.set(6.5+(p%4)*2.1,3.8+(p%3)*1.25,5.5+(p%3)*1.6);
+  puff.renderOrder=1;cluster.add(puff);
+ }
+ for(let p=0;p<4;p++){
+  const underside=new THREE.Mesh(cloudPuffGeometry,cloudUnderMaterial);
+  underside.position.set((p-1.5)*7.2,-3.0,1.8);
+  underside.scale.set(8.5,3.0,6.2);
+  underside.renderOrder=1;cluster.add(underside);
+ }
 }
-
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,450);camera.position.set(0,1.7,12);
 const renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<2,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
