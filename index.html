@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>SILVER FRONTIER</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <div id="loading"><div class="brand">SILVER <span>FRONTIER</span></div><div class="loadline"></div><small>INITIALIZING COMBAT ZONE</small></div>
+  <div id="hud">
+    <header><b>SILVER <i>FRONTIER</i></b><span id="objective">OPERATION: DUST VEIL · ELIMINATE HOSTILES</span></header>
+    <div class="stats"><div>HEALTH <strong id="health">100</strong></div><div>HOSTILES <strong id="kills">0 / 5</strong></div><div>AMMO <strong id="ammo">30 / ∞</strong></div></div>
+    <div id="crosshair"><span></span><i></i></div>
+    <div id="message">WASD MOVE · MOUSE LOOK · CLICK FIRE · R RELOAD</div>
+    <div id="hit"></div>
+  </div>
+  <div id="touch">
+    <div id="stick"><div id="knob"></div></div>
+    <button id="fire">FIRE</button><button id="reload">RELOAD</button>
+    <div id="lookpad"></div>
+  </div>
+  <div id="result" class="hidden"><h1>AREA SECURED</h1><p>All hostile units eliminated.</p><button onclick="location.reload()">REDEPLOY</button></div>
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
