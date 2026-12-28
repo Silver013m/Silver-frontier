@@ -105,7 +105,31 @@ function makeSurfaceTexture(base, fleck, count=9000){
  for(let i=0;i<count;i++){const a=.025+Math.random()*.16;ctx.fillStyle=fleck.replace('ALPHA',a.toFixed(3));const x=Math.random()*512,y=Math.random()*512,r=.3+Math.random()*2.2;ctx.fillRect(x,y,r,r)}
  const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
 }
-const concreteMap=makeSurfaceTexture('#777873','rgba(25,29,28,ALPHA)',14000);
+function makeFacadeTexture(){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1024;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#85867f';ctx.fillRect(0,0,1024,1024);
+ for(let i=0;i<26000;i++){
+  const v=65+Math.random()*115,a=.025+Math.random()*.12,r=.5+Math.random()*3;
+  ctx.fillStyle='rgba('+v+','+v+','+(v-4)+','+a+')';ctx.fillRect(Math.random()*1024,Math.random()*1024,r,r);
+ }
+ // Uneven damp stains and mineral streaks run down from the roofline.
+ for(let i=0;i<46;i++){
+  const x=Math.random()*1024,y=Math.random()*230,w=8+Math.random()*42,h=90+Math.random()*500;
+  const g=ctx.createLinearGradient(x,y,x+w,y+h);
+  g.addColorStop(0,'rgba(35,40,38,'+(.08+Math.random()*.1)+')');
+  g.addColorStop(.55,'rgba(43,47,43,.07)');g.addColorStop(1,'rgba(43,47,43,0)');
+  ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+ }
+ // Faded plaster repairs and exposed concrete patches.
+ for(let i=0;i<24;i++){
+  const x=Math.random()*1024,y=Math.random()*1024,w=25+Math.random()*130,h=18+Math.random()*95;
+  ctx.fillStyle=i%2?'rgba(181,176,158,.12)':'rgba(42,48,46,.10)';
+  ctx.fillRect(x,y,w,h);
+ }
+ const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+ texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return texture;
+}
+const concreteMap=makeFacadeTexture();
 const asphaltMap=makeSurfaceTexture('#343938','rgba(190,183,161,ALPHA)',17000);
 const mat=(c,r=.9,m=0,extra={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...extra});
 const groundMat=mat(0xaaa99e,1,0,{map:asphaltMap}),wall=mat(0xb2b4ae,.96,0,{map:concreteMap}),dark=mat(0x252c30,.8),sand=mat(0xaaa087,.98,0,{map:concreteMap});
@@ -334,31 +358,86 @@ const authoredCityBuildings=cityBlockSpecs.map((spec,index)=>{
 // High-detail asphalt road with worn aggregate, repaired patches and wet reflective areas.
 function makeRoadSurfaceTexture(){
  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1024;
- const ctx=canvas.getContext('2d');ctx.fillStyle='#292f30';ctx.fillRect(0,0,1024,1024);
- for(let i=0;i<52000;i++){const v=35+Math.random()*55;ctx.fillStyle='rgba('+v+','+(v+3)+','+(v+4)+','+(.06+Math.random()*.2)+')';const s=.35+Math.random()*2.2;ctx.fillRect(Math.random()*1024,Math.random()*1024,s,s)}
- for(let i=0;i<34;i++){const x=Math.random()*1024,y=Math.random()*1024;ctx.fillStyle='rgba(12,15,16,.22)';ctx.beginPath();ctx.ellipse(x,y,18+Math.random()*55,8+Math.random()*24,Math.random()*Math.PI,0,Math.PI*2);ctx.fill()}
- for(let i=0;i<26;i++){let x=Math.random()*1024,y=Math.random()*1024;ctx.strokeStyle='rgba(12,14,14,.62)';ctx.lineWidth=1+Math.random()*2;ctx.beginPath();ctx.moveTo(x,y);for(let n=0;n<4;n++){x+=(Math.random()-.5)*35;y+=Math.random()*24;ctx.lineTo(x,y)}ctx.stroke()}
- const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(2,18);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return texture;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#303536';ctx.fillRect(0,0,1024,1024);
+ // Fine asphalt aggregate with restrained tonal variation.
+ for(let i=0;i<36000;i++){
+  const v=42+Math.random()*48,a=.045+Math.random()*.13,r=.35+Math.random()*1.7;
+  ctx.fillStyle='rgba('+v+','+(v+3)+','+(v+4)+','+a+')';
+  ctx.fillRect(Math.random()*1024,Math.random()*1024,r,r);
+ }
+ // Broad, faded tire wear and old oil discoloration.
+ for(let i=0;i<22;i++){
+  const x=260+(Math.random()-.5)*270,y=Math.random()*1024;
+  const g=ctx.createRadialGradient(x,y,5,x,y,35+Math.random()*55);
+  g.addColorStop(0,'rgba(12,15,16,.20)');g.addColorStop(1,'rgba(12,15,16,0)');
+  ctx.fillStyle=g;ctx.fillRect(x-90,y-90,180,180);
+ }
+ // A few fine branching cracks, not repeated scribbles.
+ for(let i=0;i<10;i++){
+  let x=Math.random()*1024,y=Math.random()*1024;
+  ctx.strokeStyle='rgba(12,15,16,.42)';ctx.lineWidth=.7+Math.random()*.8;
+  ctx.beginPath();ctx.moveTo(x,y);
+  for(let n=0;n<3;n++){x+=(Math.random()-.5)*22;y+=8+Math.random()*18;ctx.lineTo(x,y)}
+  ctx.stroke();
+ }
+ const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+ texture.repeat.set(2,18);texture.colorSpace=THREE.SRGBColorSpace;
+ texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return texture;
 }
 const roadTexture=makeRoadSurfaceTexture();
-const roadMat=new THREE.MeshStandardMaterial({color:0xb0b4b1,map:roadTexture,roughness:.82,metalness:.04});
+const roadMat=new THREE.MeshStandardMaterial({color:0xbfc1bb,map:roadTexture,roughness:.94,metalness:.015});
 const lineMat=mat(0xaaa58e,.94);
-const road=new THREE.Mesh(new THREE.PlaneGeometry(13,220,1,1),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,.005,-28);road.receiveShadow=true;scene.add(road);
-// Old repairs and broken asphalt shoulders blend the road into the war-damaged street.
-for(let i=0;i<18;i++){
- const patch=new THREE.Mesh(new THREE.PlaneGeometry(1.1+Math.random()*3.2,1.4+Math.random()*5),mat(i%2?0x303536:0x414442,.96));
- patch.rotation.x=-Math.PI/2;patch.rotation.z=(Math.random()-.5)*.12;patch.position.set((Math.random()-.5)*11,.012,-132+Math.random()*208);scene.add(patch);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(13,220,1,1),roadMat);
+road.rotation.x=-Math.PI/2;road.position.set(0,.005,-28);road.receiveShadow=true;scene.add(road);
+// Continuous raised curbs and broken concrete sidewalks frame the carriageway.
+const curbMat=mat(0x777a75,.96),sidewalkMat=mat(0x85867f,.98);
+for(const side of [-1,1]){
+ const curb=new THREE.Mesh(new THREE.BoxGeometry(.34,.24,220),curbMat);
+ curb.position.set(side*6.62,.105,-28);curb.castShadow=true;curb.receiveShadow=true;scene.add(curb);
+ const walk=new THREE.Mesh(new THREE.PlaneGeometry(2.8,220),sidewalkMat);
+ walk.rotation.x=-Math.PI/2;walk.position.set(side*8.18,.018,-28);walk.receiveShadow=true;scene.add(walk);
+ // Expansion joints are evenly spaced and subtle, like real poured sidewalk slabs.
+ for(let z=-132;z<80;z+=4.2){
+  const joint=new THREE.Mesh(new THREE.PlaneGeometry(2.72,.025),mat(0x555b58,1));
+  joint.rotation.x=-Math.PI/2;joint.position.set(side*8.18,.023,z);scene.add(joint);
+ }
+ // Drainage grates at the curb, spaced far apart to avoid visual clutter.
+ for(let z=-112;z<72;z+=46){
+  const grate=new THREE.Mesh(new THREE.BoxGeometry(.18,.025,1.05),dark);
+  grate.position.set(side*6.43,.235,z);scene.add(grate);
+  for(let k=0;k<5;k++){
+   const slot=new THREE.Mesh(new THREE.BoxGeometry(.19,.028,.035),trim);
+   slot.position.set(side*6.43,.253,z-.38+k*.19);scene.add(slot);
+  }
+ }
 }
-// Rainwater puddles: dark, smooth surfaces catch the sun as broad wet-road highlights.
-const puddleMat=new THREE.MeshPhysicalMaterial({color:0x687a80,roughness:.16,metalness:.22,clearcoat:.9,clearcoatRoughness:.08,transparent:true,opacity:.76});
-const glintMat=new THREE.MeshBasicMaterial({color:0xc2d0d0,transparent:true,opacity:.16,depthWrite:false});
-for(let i=0;i<16;i++){
- const px=(Math.random()-.5)*10.4,pz=-132+Math.random()*208,rx=.35+Math.random()*1.35,rz=.7+Math.random()*3.2;
- const shape=new THREE.Shape();shape.moveTo(-rx*.72,-rz*.35);shape.quadraticCurveTo(-rx,-rz*.9,-rx*.2,-rz);shape.quadraticCurveTo(rx*.85,-rz*.95,rx,-rz*.15);shape.quadraticCurveTo(rx*.95,rz*.72,rx*.12,rz);shape.quadraticCurveTo(-rx*.9,rz*.8,-rx*.72,-rz*.35);
- const puddle=new THREE.Mesh(new THREE.ShapeGeometry(shape,10),puddleMat);puddle.rotation.x=-Math.PI/2;puddle.position.set(px,.022,pz);scene.add(puddle);
- if(i%2===0){const glint=new THREE.Mesh(new THREE.PlaneGeometry(rx*.9,.055+Math.random()*.08),glintMat);glint.rotation.x=-Math.PI/2;glint.rotation.z=(Math.random()-.5)*.18;glint.position.set(px+(Math.random()-.5)*.25,.027,pz+(Math.random()-.5)*rz*.35);scene.add(glint)}
+// Irregular asphalt repairs use muted tones and rounded silhouettes.
+for(let i=0;i<12;i++){
+ const x=(Math.random()-.5)*9.4,z=-132+Math.random()*208,rx=.45+Math.random()*1.15,rz=.8+Math.random()*2.2;
+ const shape=new THREE.Shape();shape.moveTo(-rx*.7,-rz*.45);
+ shape.quadraticCurveTo(-rx,-rz,-rx*.1,-rz*.92);
+ shape.quadraticCurveTo(rx,-rz*.82,rx*.92,-rz*.12);
+ shape.quadraticCurveTo(rx*.8,rz*.8,0,rz);
+ shape.quadraticCurveTo(-rx,rz*.72,-rx*.7,-rz*.45);
+ const patch=new THREE.Mesh(new THREE.ShapeGeometry(shape,8),mat(i%2?0x343a39:0x3c4140,.98));
+ patch.rotation.x=-Math.PI/2;patch.position.set(x,.014,z);scene.add(patch);
 }
-for(let z=-130;z<80;z+=9){const mark=new THREE.Mesh(new THREE.PlaneGeometry(.16,3.2),lineMat);mark.rotation.x=-Math.PI/2;mark.position.set(0,.019,z);scene.add(mark)}
+// Shallow rain pools with subdued reflections; fewer, larger, less glossy patches.
+const puddleMat=new THREE.MeshPhysicalMaterial({color:0x657277,roughness:.28,metalness:.08,clearcoat:.45,clearcoatRoughness:.22,transparent:true,opacity:.58});
+for(let i=0;i<9;i++){
+ const px=(Math.random()-.5)*9.6,pz=-132+Math.random()*208,rx=.55+Math.random()*1.25,rz=1.1+Math.random()*2.7;
+ const shape=new THREE.Shape();shape.moveTo(-rx*.72,-rz*.35);
+ shape.quadraticCurveTo(-rx,-rz*.9,-rx*.2,-rz);
+ shape.quadraticCurveTo(rx*.85,-rz*.95,rx,-rz*.15);
+ shape.quadraticCurveTo(rx*.95,rz*.72,rx*.12,rz);
+ shape.quadraticCurveTo(-rx*.9,rz*.8,-rx*.72,-rz*.35);
+ const puddle=new THREE.Mesh(new THREE.ShapeGeometry(shape,10),puddleMat);
+ puddle.rotation.x=-Math.PI/2;puddle.position.set(px,.022,pz);scene.add(puddle);
+}
+for(let z=-130;z<80;z+=12){
+ const mark=new THREE.Mesh(new THREE.PlaneGeometry(.12,2.1),mat(0x77766b,.98));
+ mark.rotation.x=-Math.PI/2;mark.position.set(0,.019,z);scene.add(mark);
+}
 for(let i=0;i<20;i++){const x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;if(Math.abs(x)<14&&Math.abs(z)<14)continue;const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+Math.random()*.8,0),Math.random()>.5?trim:rust);rubble.position.set(x,.25,z);rubble.rotation.set(Math.random(),Math.random(),Math.random());rubble.scale.y=.5;rubble.castShadow=true;scene.add(rubble)}
 function makeVehicle(x,z,rotation=0){
  const v=new THREE.Group();v.position.set(x,0,z);v.rotation.y=rotation;scene.add(v);
