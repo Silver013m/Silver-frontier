@@ -46,6 +46,7 @@ if (!THREE) {
 }
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xaeb4b5);scene.fog=new THREE.FogExp2(0xaeb4b5,.0105);
+const mobileDevice=matchMedia('(pointer:coarse)').matches||innerWidth<700;
 // High-resolution procedural cinematic sky: layered storm clouds, dusty horizon and a soft sun halo.
 function makeCinematicSkyTexture(){
  const canvas=document.createElement('canvas');canvas.width=mobileDevice?2048:4096;canvas.height=mobileDevice?1024:2048;
@@ -90,7 +91,6 @@ const skyDome=new THREE.Mesh(new THREE.SphereGeometry(420,48,32),new THREE.MeshB
 skyDome.renderOrder=-1000;scene.add(skyDome);
 // Large unmistakable 3D storm-cloud formations built from lit-volume puffs.
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,450);camera.position.set(0,1.7,12);
-const mobileDevice=matchMedia('(pointer:coarse)').matches||innerWidth<700;
 const renderer=new THREE.WebGLRenderer({antialias:!mobileDevice&&devicePixelRatio<2,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
