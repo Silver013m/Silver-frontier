@@ -140,14 +140,8 @@ function replaceVehicleWithGLB(fallback,url,x,z,rotation,scale=1){
 }
 const vehicleA=makeVehicle(-9,-16,.18);
 const vehicleB=makeVehicle(12,-39,-.35);
-replaceVehicleWithGLB(vehicleA,'https://cdn.3dassets.dev/assets/23672/v1/model.glb',-9,-16,.18,.55);
-replaceVehicleWithGLB(vehicleB,'https://cdn.3dassets.dev/assets/23668/v1/model.glb',12,-39,-.35,.55);
-// A compact CC0 field-camp scene adds tents, barriers, towers and military props in the far district.
-if(modelLoader) modelLoader.load('https://cdn.3dassets.dev/assets/23739/v1/model.glb',gltf=>{
- const camp=gltf.scene;camp.position.set(54,0,-62);camp.scale.setScalar(.85);
- camp.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
- scene.add(camp);
-},undefined,error=>console.warn('Field-camp scene unavailable.',error));
+replaceVehicleWithGLB(vehicleA,'https://mint.gg/free-3d-models/download/armored-personnel-carrier.glb',-9,-16,.18,2.1);
+replaceVehicleWithGLB(vehicleB,'https://mint.gg/free-3d-models/download/armored-personnel-carrier.glb',12,-39,-.35,2.1);
 const gun=new THREE.Group();camera.add(gun);scene.add(camera);boxGun();
 function boxGun(){
  const m=mat(0x20272b,.32,.72),poly=mat(0x4b514c,.7,.25);
@@ -159,6 +153,24 @@ function boxGun(){
  const grip=new THREE.Mesh(new THREE.BoxGeometry(.12,.24,.14),poly);grip.position.set(.32,-.46,-.55);grip.rotation.x=-.2;gun.add(grip);
 }
 let yaw=0,pitch=0,hp=100,ammo=30,kills=0,move={x:0,z:0},reloadLock=false;const enemies=[];
+let soldierTemplate=null;
+function applySoldierModel(actor){
+ if(!soldierTemplate||actor.soldierApplied)return;
+ const model=soldierTemplate.clone(true);
+ const bounds=new THREE.Box3().setFromObject(model);
+ const size=bounds.getSize(new THREE.Vector3());
+ const factor=1.82/Math.max(size.y,.01);
+ model.scale.setScalar(factor);
+ model.position.y=-bounds.min.y*factor;
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+ actor.g.children.forEach(child=>{child.visible=false});
+ actor.g.add(model);
+ actor.soldierApplied=true;
+}
+if(modelLoader)modelLoader.load('https://mint.gg/free-3d-models/download/special-forces-soldier.glb',gltf=>{
+ soldierTemplate=gltf.scene;
+ enemies.forEach(applySoldierModel);
+},undefined,error=>console.warn('CC0 soldier model unavailable; detailed fallback soldiers remain active.',error));
 function enemy(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);
  const uniform=mat(0x454c3f,.95),skin=mat(0x92765d,.9),gear=mat(0x252c2a,.9),helmet=mat(0x343c32,.75);
@@ -174,11 +186,11 @@ function enemy(x,z){
   const pouch=new THREE.Mesh(new THREE.BoxGeometry(.16,.19,.12),rust);pouch.position.set(side*.25,1.05,.2);g.add(pouch);
  }
  const rifle=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.82,10),gear);rifle.rotation.x=Math.PI/2;rifle.position.set(.18,1.02,.46);g.add(rifle);
- scene.add(g);enemies.push({g,hp:3,attack:1+Math.random()*2})
+ scene.add(g);const actor={g,hp:3,attack:1+Math.random()*2,soldierApplied:false};enemies.push(actor);applySoldierModel(actor);
 }
 [[-12,-18],[14,-22],[-25,-8],[25,8],[0,-35]].forEach(p=>enemy(...p));
 window.addEventListener('silver-mission-restart',()=>{enemies.forEach(e=>{e.hp=3;e.g.visible=true;e.attack=1.5+Math.random()*1.5});kills=0;ammo=30;hp=100;document.querySelector('#health').textContent=hp;document.querySelector('#ammo').textContent='30 / ∞';document.querySelector('#kills').textContent='0 / 5';camera.position.set(0,1.7,12);});
-const ray=new THREE.Raycaster();function fire(){if(reloadLock||ammo<=0)return;ammo--;document.querySelector('#ammo').textContent=ammo+' / ∞';gun.position.z=.08;setTimeout(()=>gun.position.z=0,70);ray.setFromCamera(new THREE.Vector2(0,0),camera);const meshes=[];enemies.forEach(e=>{if(e.hp>0)e.g.traverse(o=>{if(o.isMesh)meshes.push(o)})});const hit=ray.intersectObjects(meshes)[0];if(hit){const e=enemies.find(v=>v.g===hit.object.parent||v.g===hit.object.parent?.parent);if(e){e.hp--;if(e.hp<=0){e.g.visible=false;kills++;document.querySelector('#kills').textContent=kills+' / 5';if(kills===5)completeMission({civilians:0,intel:0})}}}}
+const ray=new THREE.Raycaster();function fire(){if(reloadLock||ammo<=0)return;ammo--;document.querySelector('#ammo').textContent=ammo+' / ∞';gun.position.z=.08;setTimeout(()=>gun.position.z=0,70);ray.setFromCamera(new THREE.Vector2(0,0),camera);const meshes=[];enemies.forEach(e=>{if(e.hp>0)e.g.traverse(o=>{if(o.isMesh)meshes.push(o)})});const hit=ray.intersectObjects(meshes)[0];if(hit){const e=enemies.find(v=>{let node=hit.object;while(node&&node!==v.g)node=node.parent;return node===v.g});if(e){e.hp--;if(e.hp<=0){e.g.visible=false;kills++;document.querySelector('#kills').textContent=kills+' / 5';if(kills===5)completeMission({civilians:0,intel:0})}}}}
 function reload(){if(ammo===30||reloadLock)return;reloadLock=true;document.querySelector('#ammo').textContent='...';setTimeout(()=>{ammo=30;reloadLock=false;document.querySelector('#ammo').textContent='30 / ∞'},1100)}
 function damage(){hp=Math.max(0,hp-10);document.querySelector('#health').textContent=hp;const h=document.querySelector('#hit');h.style.opacity=.4;setTimeout(()=>h.style.opacity=0,120);if(!hp){document.querySelector('#result').classList.remove('hidden');document.querySelector('#result h1').textContent='MISSION FAILED'}}
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyR')reload()});addEventListener('keyup',e=>keys[e.code]=false);let locked=false;
