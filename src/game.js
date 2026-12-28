@@ -166,6 +166,7 @@ function box(x,y,z,a,b,c,m){const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),
 // Procedural war-zone architecture: detailed facades, broken roofs, windows and debris.
 const glass=mat(0x263943,.22,.55), concrete=mat(0x777b78,1), trim=mat(0x454b4a,.85), rust=mat(0x754b35,.9);
 function createBuilding(x,z,w,h,d){
+ const archetype=Math.floor(Math.random()*3); // 0: residential, 1: commercial, 2: industrial
  const base=new THREE.Group();base.position.set(x,0,z);scene.add(base);
  const floors=Math.max(2,Math.floor(h/2.5)),cols=Math.max(2,Math.floor(w/1.55));
  const frontZ=d/2;
@@ -235,7 +236,7 @@ function createBuilding(x,z,w,h,d){
    if(Math.random()>.78){const shutter=new THREE.Mesh(new THREE.BoxGeometry(ww+.12,.1,.12),rust);shutter.position.set(wx,y+wh*.57,frontZ+.18);base.add(shutter)}
    if(Math.random()>.86){const broken=new THREE.Mesh(new THREE.BufferGeometry(),glass);const shard=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,.025),glass);shard.position.set(wx+.12,y-.1,frontZ+.23);shard.rotation.z=-.65;base.add(shard)}
   }
-  if(Math.random()>.42){
+  if((archetype===0&&Math.random()>.34)||(archetype===1&&Math.random()>.82)||(archetype===2&&Math.random()>.91)){
    const balcony=new THREE.Group();balcony.position.set((Math.random()-.5)*w*.55,y-.45,frontZ+.42);base.add(balcony);
    const deck=new THREE.Mesh(new THREE.BoxGeometry(1.45,.16,.9),concrete);deck.position.set(0,-.12,.06);deck.rotation.z=(Math.random()-.5)*.035;deck.castShadow=true;balcony.add(deck);
    const sideWall=new THREE.Mesh(new THREE.BoxGeometry(.1,.42,.86),concrete);sideWall.position.set(-.68,.04,.06);sideWall.rotation.z=.05;balcony.add(sideWall);
@@ -275,7 +276,7 @@ function createBuilding(x,z,w,h,d){
   plate.rotation.z=(Math.random()-.5)*.12;plate.rotation.x=(Math.random()-.5)*.1;plate.castShadow=true;base.add(plate);
  }
  for(const edge of [-1,1]){const parapet=new THREE.Mesh(new THREE.BoxGeometry(w+.2,.48,.16),concrete);parapet.position.set(0,h*.94,edge*(d/2));base.add(parapet)}
- for(let unit=0;unit<1+Math.floor(Math.random()*3);unit++){
+ for(let unit=0;unit<(archetype===2?2+Math.floor(Math.random()*3):1+Math.floor(Math.random()*2));unit++){
   const ac=new THREE.Group();ac.position.set((Math.random()-.5)*w*.65,h+.38,(Math.random()-.5)*d*.55);base.add(ac);
   const casing=new THREE.Mesh(new THREE.BoxGeometry(.95,.62,.72),dark);casing.castShadow=true;ac.add(casing);
   const grille=new THREE.Mesh(new THREE.BoxGeometry(.62,.42,.035),trim);grille.position.z=.38;ac.add(grille);
@@ -295,7 +296,7 @@ function createBuilding(x,z,w,h,d){
  if(Math.random()>.45){const dish=new THREE.Mesh(new THREE.CylinderGeometry(.35,.42,.08,16),trim);dish.position.set(w*.22,h+.9,-d*.15);dish.rotation.x=.45;base.add(dish)}
  if(Math.random()>.5){const hanging=new THREE.Mesh(new THREE.BoxGeometry(.08,1.2,.08),rust);hanging.position.set(-w*.28,h*.58,frontZ+.3);hanging.rotation.z=.25;base.add(hanging)}
  // Ground-floor shopfronts: recessed shutters, lintels, signboards and broken awnings.
- if(w>7){
+ if(w>7&&(archetype===1||Math.random()>.68)){
   const shopX=(Math.random()-.5)*w*.35, shopW=Math.min(2.8,w*.42);
   const shutter=new THREE.Mesh(new THREE.BoxGeometry(shopW,1.85,.13),mat(0x343b3a,.94));
   shutter.position.set(shopX,.98,frontZ+.16);base.add(shutter);
@@ -336,7 +337,7 @@ function createBuilding(x,z,w,h,d){
   }
  }
  // Exterior electrical boxes, junction conduits and dangling service wires.
- for(let service=0;service<2;service++){
+ for(let service=0;service<(archetype===2?4:2);service++){
   const ex=(Math.random()-.5)*w*.7, ey=1.4+Math.random()*Math.max(1,h*.45);
   const cabinet=new THREE.Mesh(new THREE.BoxGeometry(.42,.58,.18),trim);
   cabinet.position.set(ex,ey,frontZ+.22);cabinet.castShadow=true;base.add(cabinet);
@@ -359,12 +360,17 @@ const cityBlockSpecs=[
 const authoredCityBuildings=cityBlockSpecs.map((spec,index)=>{
  const building=createBuilding(spec.x,spec.z,spec.w,spec.h,spec.d);
  building.userData.cityBlock=true;
- // Exposed structural damage: fractured corner columns and hanging floor beams.
+ // Uneven corner spalls expose darker concrete and fractured masonry instead of clean box edges.
  for(let side of [-1,1]){
-  const corner=new THREE.Mesh(new THREE.BoxGeometry(.24,spec.h*(.45+Math.random()*.25),.28),rust);
-  corner.position.set(side*(spec.w/2-.16),spec.h*.42,spec.d/2+.16);
-  corner.rotation.z=(Math.random()-.5)*.12;
-  corner.castShadow=true;building.add(corner);
+  const corner=new THREE.Mesh(new THREE.BoxGeometry(.18,spec.h*(.35+Math.random()*.3),.22),rust);
+  corner.position.set(side*(spec.w/2-.12),spec.h*.4,spec.d/2+.16);
+  corner.rotation.z=(Math.random()-.5)*.16;corner.castShadow=true;building.add(corner);
+  for(let chip=0;chip<5;chip++){
+   const fragment=new THREE.Mesh(new THREE.DodecahedronGeometry(.12+Math.random()*.24,0),chip%2?concrete:rust);
+   fragment.position.set(spec.x+side*(spec.w/2-.05+Math.random()*.18),.45+Math.random()*spec.h*.72,spec.z+spec.d/2+.2+Math.random()*.12);
+   fragment.rotation.set(Math.random()*2,Math.random()*2,Math.random()*2);
+   fragment.scale.set(.8+Math.random(),.45+Math.random()*.5,.35);fragment.castShadow=true;scene.add(fragment);
+  }
  }
  for(let beam=0;beam<3;beam++){
   const length=1.2+Math.random()*1.8;
@@ -433,17 +439,54 @@ const roadBump=roadTexture.clone();roadBump.colorSpace=THREE.NoColorSpace;roadBu
 const lineMat=mat(0xaaa58e,.94);
 const road=new THREE.Mesh(new THREE.PlaneGeometry(13,220,1,1),roadMat);
 road.rotation.x=-Math.PI/2;road.position.set(0,.005,-28);road.receiveShadow=true;scene.add(road);
+// Weathered concrete sidewalk texture: mineral stains, aggregate and hairline fractures.
+function makeSidewalkTexture(){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1024;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#777a73';ctx.fillRect(0,0,1024,1024);
+ for(let i=0;i<15000;i++){
+  const v=82+Math.random()*75,a=.025+Math.random()*.11,r=.4+Math.random()*2.2;
+  ctx.fillStyle='rgba('+v+','+(v+1)+','+(v-4)+','+a+')';ctx.fillRect(Math.random()*1024,Math.random()*1024,r,r);
+ }
+ for(let i=0;i<44;i++){
+  const x=Math.random()*1024,y=Math.random()*1024,rx=18+Math.random()*90,ry=12+Math.random()*65;
+  const g=ctx.createRadialGradient(x,y,2,x,y,Math.max(rx,ry));
+  g.addColorStop(0,'rgba(34,39,37,.13)');g.addColorStop(1,'rgba(34,39,37,0)');
+  ctx.fillStyle=g;ctx.fillRect(x-rx,y-ry,rx*2,ry*2);
+ }
+ // Short, branching cracks and chipped slab corners; kept low contrast.
+ for(let i=0;i<28;i++){
+  let x=Math.random()*1024,y=Math.random()*1024;
+  ctx.strokeStyle='rgba(28,33,31,.38)';ctx.lineWidth=.8+Math.random()*.8;
+  ctx.beginPath();ctx.moveTo(x,y);
+  for(let n=0;n<3;n++){x+=(Math.random()-.5)*34;y+=(Math.random()-.5)*30;ctx.lineTo(x,y)}
+  ctx.stroke();
+ }
+ const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+ tex.repeat.set(2,18);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
+}
+const sidewalkTexture=makeSidewalkTexture();
+const sidewalkBump=sidewalkTexture.clone();sidewalkBump.colorSpace=THREE.NoColorSpace;sidewalkBump.needsUpdate=true;
 // Continuous raised curbs and broken concrete sidewalks frame the carriageway.
-const curbMat=mat(0x777a75,.96),sidewalkMat=mat(0x85867f,.98);
+const curbMat=mat(0x777a75,.96),sidewalkMat=mat(0x85867f,.99,0,{map:sidewalkTexture,bumpMap:sidewalkBump,bumpScale:.045});
 for(const side of [-1,1]){
  const curb=new THREE.Mesh(new THREE.BoxGeometry(.34,.24,220),curbMat);
  curb.position.set(side*6.62,.105,-28);curb.castShadow=true;curb.receiveShadow=true;scene.add(curb);
  const walk=new THREE.Mesh(new THREE.PlaneGeometry(2.8,220),sidewalkMat);
  walk.rotation.x=-Math.PI/2;walk.position.set(side*8.18,.018,-28);walk.receiveShadow=true;scene.add(walk);
- // Expansion joints are evenly spaced and subtle, like real poured sidewalk slabs.
- for(let z=-132;z<80;z+=4.2){
-  const joint=new THREE.Mesh(new THREE.PlaneGeometry(2.72,.025),mat(0x555b58,1));
-  joint.rotation.x=-Math.PI/2;joint.position.set(side*8.18,.023,z);scene.add(joint);
+ // Slab joints vary slightly in spacing and alignment so the pavement is not tiled mechanically.
+ let jointZ=-132;
+ while(jointZ<80){
+  const offset=(Math.random()-.5)*.24;
+  const joint=new THREE.Mesh(new THREE.PlaneGeometry(2.68,.022),mat(0x505652,1));
+  joint.rotation.x=-Math.PI/2;joint.position.set(side*8.18+offset,.024,jointZ);scene.add(joint);
+  // A few lifted, chipped slab corners add shallow geometric relief.
+  if(Math.random()>.72){
+   const chip=new THREE.Mesh(new THREE.BoxGeometry(.22,.045,.32),mat(0x62665f,.99));
+   chip.position.set(side*(7.05+Math.random()*2.15),.043,jointZ+(Math.random()-.5)*1.1);
+   chip.rotation.y=(Math.random()-.5)*.35;chip.rotation.z=(Math.random()-.5)*.12;chip.castShadow=true;scene.add(chip);
+  }
+  jointZ+=3.4+Math.random()*1.25;
  }
  // Drainage grates at the curb, spaced far apart to avoid visual clutter.
  for(let z=-112;z<72;z+=46){
