@@ -57,7 +57,7 @@ export function completeMission(stats={}){
  p.querySelector("#campaign-meta").textContent="MISSION "+active.id+" / 24  •  "+active.chapter+"  •  "+state.completed.length+" COMPLETED";
  const next=p.querySelector("#campaign-next");
  next.textContent=active.id===24?"VIEW ENDING":"NEXT MISSION";
- next.onclick=()=>{if(active.id===24){showEnding(p);return}active=missions[active.id];p.classList.remove("visible");updateHud();document.querySelector("#kills").textContent="0 / 5";};
+ next.onclick=()=>{if(active.id===24){showEnding(p);return}active=missions[active.id];p.classList.remove("visible");updateHud();document.querySelector("#kills").textContent="0 / 5";window.dispatchEvent(new Event("silver-mission-restart"));};
  p.querySelector("#campaign-choice").innerHTML=active.id===16?'<p>Choose your priority:</p><button data-choice="rescue">RESCUE TEAMMATE</button><button data-choice="intel">SECURE INTELLIGENCE</button>':active.id===19?'<p>Choose an ally:</p><button data-choice="civilians">CIVILIAN COUNCIL</button><button data-choice="command">GOVERNMENT FORCES</button>':'';
  p.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{state.decisions[active.id]=b.dataset.choice;if(active.id===19)state.alliance=b.dataset.choice;save();b.parentElement.querySelectorAll("button").forEach(x=>x.disabled=true);});
  p.classList.add("visible");
