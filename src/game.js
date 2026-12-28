@@ -90,7 +90,8 @@ const skyDome=new THREE.Mesh(new THREE.SphereGeometry(420,48,32),new THREE.MeshB
 skyDome.renderOrder=-1000;scene.add(skyDome);
 // Large unmistakable 3D storm-cloud formations built from lit-volume puffs.
 const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,450);camera.position.set(0,1.7,12);
-const renderer=new THREE.WebGLRenderer({antialias:devicePixelRatio<2,powerPreference:'high-performance'});
+const mobileDevice=matchMedia('(pointer:coarse)').matches||innerWidth<700;
+const renderer=new THREE.WebGLRenderer({antialias:!mobileDevice&&devicePixelRatio<2,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.38;
@@ -874,7 +875,7 @@ function setGraphicsQuality(level){
  const settings={low:{ratio:0.85,shadow:false,hemi:1.35,sun:2.5},medium:{ratio:1.05,shadow:true,hemi:2.35,sun:4.2},high:{ratio:1.35,shadow:true,hemi:2.75,sun:5.1},ultra:{ratio:1.7,shadow:true,hemi:3.1,sun:6.0}};
  const q=settings[level]||settings.medium;renderer.setPixelRatio(Math.min(devicePixelRatio,q.ratio));renderer.shadowMap.enabled=q.shadow;hemi.intensity=q.hemi;sun.intensity=q.sun;sun.shadow.mapSize.set(level==='ultra'?2048:level==='high'?1536:1024,level==='ultra'?2048:level==='high'?1536:1024);sun.shadow.needsUpdate=true;
 }
-if(qualityControl){qualityControl.value=matchMedia('(pointer:coarse)').matches?'medium':'high';setGraphicsQuality(qualityControl.value);qualityControl.addEventListener('change',()=>{menuSettings.graphics=qualityControl.value;persistSettings();setGraphicsQuality(qualityControl.value)})}
+if(qualityControl){qualityControl.value=matchMedia('(pointer:coarse)').matches?'low':'high';setGraphicsQuality(qualityControl.value);qualityControl.addEventListener('change',()=>{menuSettings.graphics=qualityControl.value;persistSettings();setGraphicsQuality(qualityControl.value)})}
 
 const menu=document.querySelector('#main-menu'),dialog=document.querySelector('#menu-dialog'),dialogTitle=document.querySelector('#dialog-title'),dialogContent=document.querySelector('#dialog-content');
 const settingsKey='silver-frontier-settings-v1';
